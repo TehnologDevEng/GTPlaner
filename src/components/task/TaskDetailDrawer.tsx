@@ -127,35 +127,37 @@ export const TaskDetailDrawer: React.FC<Props> = ({
         className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40 animate-in fade-in duration-150"
         onClick={onClose}
       />
-      <aside className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-[#0E0E10] border-l border-[#222226] z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+      <aside className="fixed top-0 right-0 h-full h-[100dvh] w-full sm:w-[420px] bg-[#0E0E10] border-l border-[#222226] z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
         {/* Top bar */}
-        <div className="h-[60px] shrink-0 px-5 border-b border-[#222226] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#8A8F98] min-w-0">
-            <span className={`w-2 h-2 rounded-full shrink-0 ${colMeta.dotColor}`} />
-            <span className="truncate">{getColumnTitle(task.columnId, customColumnTitles)}</span>
-          </div>
+        <div className="shrink-0 border-b border-[#222226] pt-[env(safe-area-inset-top)]">
+          <div className="h-[58px] px-4 sm:px-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[#8A8F98] min-w-0">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${colMeta.dotColor}`} />
+              <span className="truncate">{getColumnTitle(task.columnId, customColumnTitles)}</span>
+            </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {task.columnId !== 'archive' && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {task.columnId !== 'archive' && (
+                <button
+                  onClick={() => {
+                    onStartFocus({ id: task.id, content: task.content });
+                    onClose();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#00BCC5] hover:bg-[#00BCC5]/15 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                  title="Запустить 25-минутную сессию фокуса"
+                >
+                  <Timer size={14} />
+                  <span>Фокус 25м</span>
+                </button>
+              )}
               <button
-                onClick={() => {
-                  onStartFocus({ id: task.id, content: task.content });
-                  onClose();
-                }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#00BCC5] hover:bg-[#00BCC5]/15 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                title="Запустить 25-минутную сессию фокуса"
+                onClick={onClose}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#8A8F98] hover:text-[#F7F8F8] hover:bg-[#1C1C20] rounded-lg transition-colors cursor-pointer"
+                aria-label="Закрыть детали задачи"
               >
-                <Timer size={14} />
-                <span>Фокус 25м</span>
+                <X size={18} />
               </button>
-            )}
-            <button
-              onClick={onClose}
-              className="p-1.5 text-[#8A8F98] hover:text-[#F7F8F8] hover:bg-[#1C1C20] rounded-lg transition-colors cursor-pointer"
-              aria-label="Закрыть детали задачи"
-            >
-              <X size={17} />
-            </button>
+            </div>
           </div>
         </div>
 
@@ -359,7 +361,7 @@ export const TaskDetailDrawer: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-[#222226] bg-[#0B0B0D] flex items-center justify-between">
+        <div className="px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] border-t border-[#222226] bg-[#0B0B0D] flex items-center justify-between">
           <button
             onClick={() => {
               onDeleteTask(task.id);

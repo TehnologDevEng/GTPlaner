@@ -297,61 +297,63 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* Mobile & Narrow Split View Bottom Navigation Bar (56px height) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0E0E10]/95 backdrop-blur-md border-t border-[#222226] z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom)]">
-        <button
-          onClick={() => setView('board')}
-          className={cn(
-            'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
-            currentView === 'board' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
-          )}
-        >
-          <Calendar size={18} />
-          <span>Сегодня</span>
-        </button>
+      {/* Mobile & Narrow Split View Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0E0E10]/95 backdrop-blur-md border-t border-[#222226] z-30 pb-[env(safe-area-inset-bottom)]">
+        <div className="h-[58px] flex items-center justify-around px-2">
+          <button
+            onClick={() => setView('board')}
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
+              currentView === 'board' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
+            )}
+          >
+            <Calendar size={18} />
+            <span>Сегодня</span>
+          </button>
 
-        <button
-          onClick={() => setView('dashboard')}
-          className={cn(
-            'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
-            currentView === 'dashboard' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
-          )}
-        >
-          <LayoutDashboard size={18} />
-          <span>Дашборд</span>
-        </button>
+          <button
+            onClick={() => setView('dashboard')}
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
+              currentView === 'dashboard' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
+            )}
+          >
+            <LayoutDashboard size={18} />
+            <span>Дашборд</span>
+          </button>
 
-        <button
-          onClick={onToggleInbox}
-          className="relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] text-[#8A8F98] active:text-[#00BCC5] transition-colors cursor-pointer"
-        >
-          <Inbox size={18} />
-          <span>Инбокс</span>
-          {inboxCount > 0 && (
-            <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#00BCC5] text-[#000] text-[9px] font-bold flex items-center justify-center tabular-nums">
-              {inboxCount > 9 ? '9+' : inboxCount}
-            </span>
-          )}
-        </button>
+          <button
+            onClick={onToggleInbox}
+            className="relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] text-[#8A8F98] active:text-[#00BCC5] transition-colors cursor-pointer"
+          >
+            <Inbox size={18} />
+            <span>Инбокс</span>
+            {inboxCount > 0 && (
+              <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#00BCC5] text-[#000] text-[9px] font-bold flex items-center justify-center tabular-nums">
+                {inboxCount > 9 ? '9+' : inboxCount}
+              </span>
+            )}
+          </button>
 
-        <button
-          onClick={() => setView('archive')}
-          className={cn(
-            'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
-            currentView === 'archive' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
-          )}
-        >
-          <Archive size={18} />
-          <span>Архив</span>
-        </button>
+          <button
+            onClick={() => setView('archive')}
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] transition-colors cursor-pointer',
+              currentView === 'archive' ? 'text-[#00BCC5] font-medium' : 'text-[#8A8F98]'
+            )}
+          >
+            <Archive size={18} />
+            <span>Архив</span>
+          </button>
 
-        <button
-          onClick={onOpenSettings}
-          className="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] text-[#8A8F98] active:text-[#00BCC5] transition-colors cursor-pointer"
-        >
-          <Settings size={18} />
-          <span>Меню</span>
-        </button>
+          <button
+            onClick={onOpenSettings}
+            className="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-11 rounded-lg text-[10px] text-[#8A8F98] active:text-[#00BCC5] transition-colors cursor-pointer"
+          >
+            <Settings size={18} />
+            <span>Меню</span>
+          </button>
+        </div>
       </nav>
     </>
   );

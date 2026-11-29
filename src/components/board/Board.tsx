@@ -50,50 +50,52 @@ export function Board({
 
   return (
     <div className="flex flex-col h-full bg-[#000000]">
-      <header className="h-[60px] shrink-0 border-b border-[#222222] flex items-center justify-between gap-4 px-4 sm:px-6 md:px-8 bg-[#000000]/80 backdrop-blur-md z-10 sticky top-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="text-[15px] font-medium text-[#F7F8F8] tracking-tight truncate">
-            {formattedToday}
-          </h1>
-          <span className="text-[#333333] hidden sm:inline">/</span>
-          <span className="font-signature text-[22px] leading-none text-[#00BCC5]/90 hidden sm:inline whitespace-nowrap pt-0.5">
-            Ежедневник
-          </span>
-          {user && (
-            <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-emerald-400/90 ml-2 whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Синхронизация активна
+      <header className="shrink-0 border-b border-[#222222] bg-[#000000]/85 backdrop-blur-md z-10 sticky top-0 pt-[env(safe-area-inset-top)]">
+        <div className="h-[58px] flex items-center justify-between gap-4 px-4 sm:px-6 md:px-8">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h1 className="text-[15px] font-medium text-[#F7F8F8] tracking-tight truncate">
+              {formattedToday}
+            </h1>
+            <span className="text-[#333333] hidden sm:inline">/</span>
+            <span className="font-signature text-[22px] leading-none text-[#00BCC5]/90 hidden sm:inline whitespace-nowrap pt-0.5">
+              Ежедневник
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Active Pomodoro indicator when working on board */}
-          {showActiveTimer && (
-            <button
-              onClick={toggleRunning}
-              className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141418] border border-[#00BCC5]/40 text-xs text-[#F7F8F8] hover:bg-[#1B1B22] transition-colors cursor-pointer whitespace-nowrap"
-              title={focusedTask ? `Фокус: ${focusedTask.content}` : 'Таймер фокуса'}
-            >
-              <Timer size={13} className="text-[#00BCC5]" />
-              <span className="font-mono tabular-nums text-[#00BCC5] font-medium">
-                {mins}:{secs}
+            {user && (
+              <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-emerald-400/90 ml-2 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Синхронизация активна
               </span>
-              {isRunning ? <Pause size={11} className="text-[#8A8F98]" /> : <Play size={11} className="text-[#8A8F98]" />}
-            </button>
-          )}
+            )}
+          </div>
 
-          {/* Quick jump tabs for iPad / desktop */}
-          <div className="hidden lg:flex items-center gap-1.5">
-            {columns.map((c) => (
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Active Pomodoro indicator when working on board */}
+            {showActiveTimer && (
               <button
-                key={c.id}
-                onClick={() => scrollToColumn(c.id)}
-                className="text-[11px] px-2.5 py-1 rounded-md bg-[#141416] hover:bg-[#202024] text-[#8A8F98] hover:text-[#F7F8F8] transition-colors border border-[#242428] whitespace-nowrap cursor-pointer"
+                onClick={toggleRunning}
+                className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141418] border border-[#00BCC5]/40 text-xs text-[#F7F8F8] hover:bg-[#1B1B22] transition-colors cursor-pointer whitespace-nowrap"
+                title={focusedTask ? `Фокус: ${focusedTask.content}` : 'Таймер фокуса'}
               >
-                {c.title}
+                <Timer size={13} className="text-[#00BCC5]" />
+                <span className="font-mono tabular-nums text-[#00BCC5] font-medium">
+                  {mins}:{secs}
+                </span>
+                {isRunning ? <Pause size={11} className="text-[#8A8F98]" /> : <Play size={11} className="text-[#8A8F98]" />}
               </button>
-            ))}
+            )}
+
+            {/* Quick jump tabs for iPad / desktop */}
+            <div className="hidden lg:flex items-center gap-1.5">
+              {columns.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => scrollToColumn(c.id)}
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-[#141416] hover:bg-[#202024] text-[#8A8F98] hover:text-[#F7F8F8] transition-colors border border-[#242428] whitespace-nowrap cursor-pointer"
+                >
+                  {c.title}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </header>
