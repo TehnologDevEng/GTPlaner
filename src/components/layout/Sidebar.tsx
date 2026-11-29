@@ -297,8 +297,8 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* Mobile & Narrow Split View Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0E0E10]/95 backdrop-blur-md border-t border-[#222226] z-30 pb-[env(safe-area-inset-bottom)]">
+      {/* Mobile & Narrow Split View Bottom Navigation Bar (in-flow so it never overlaps content) */}
+      <nav className="md:hidden order-last shrink-0 w-full bg-[#0E0E10] border-t border-[#222226] z-30 pb-[env(safe-area-inset-bottom)]">
         <div className="h-[58px] flex items-center justify-around px-2">
           <button
             onClick={() => setView('board')}

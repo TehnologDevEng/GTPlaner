@@ -124,9 +124,9 @@ export function Archive({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#000000]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#000000]">
       {/* Header */}
-      <header className="shrink-0 border-b border-[#222222] px-4 sm:px-6 md:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:pt-[calc(1.25rem+env(safe-area-inset-top))] sm:pb-5 bg-[#000000]/85 backdrop-blur-md z-10 sticky top-0 space-y-4">
+      <header className="shrink-0 border-b border-[#222222] px-4 sm:px-6 md:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:pt-[calc(1.25rem+env(safe-area-inset-top))] sm:pb-5 bg-[#000000] z-10 sticky top-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#00BCC5]/10 border border-[#00BCC5]/30 flex items-center justify-center text-[#00BCC5]">

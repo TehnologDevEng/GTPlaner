@@ -49,8 +49,8 @@ export function Board({
   const showActiveTimer = isRunning || focusedTask !== null;
 
   return (
-    <div className="flex flex-col h-full bg-[#000000]">
-      <header className="shrink-0 border-b border-[#222222] bg-[#000000]/85 backdrop-blur-md z-10 sticky top-0 pt-[env(safe-area-inset-top)]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#000000]">
+      <header className="shrink-0 border-b border-[#222222] bg-[#000000] z-10 sticky top-0 pt-[env(safe-area-inset-top)]">
         <div className="h-[58px] flex items-center justify-between gap-4 px-4 sm:px-6 md:px-8">
           <div className="flex items-center gap-2.5 min-w-0">
             <h1 className="text-[15px] font-medium text-[#F7F8F8] tracking-tight truncate">

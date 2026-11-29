@@ -124,13 +124,13 @@ export const TaskDetailDrawer: React.FC<Props> = ({
   return (
     <>
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40 animate-in fade-in duration-150"
+        className="fixed inset-0 bg-black/50 sm:backdrop-blur-xs z-40"
         onClick={onClose}
       />
-      <aside className="fixed top-0 right-0 h-full h-[100dvh] w-full sm:w-[420px] bg-[#0E0E10] border-l border-[#222226] z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+      <aside className="fixed inset-y-0 right-0 h-dvh w-full sm:w-[420px] bg-[#0E0E10] sm:border-l border-[#222226] z-50 flex flex-col shadow-2xl">
         {/* Top bar */}
-        <div className="shrink-0 border-b border-[#222226] pt-[env(safe-area-inset-top)]">
-          <div className="h-[58px] px-4 sm:px-5 flex items-center justify-between gap-3">
+        <div className="shrink-0 border-b border-[#222226] bg-[#0E0E10] pt-[calc(env(safe-area-inset-top)+0.35rem)] sm:pt-0">
+          <div className="h-[56px] px-4 sm:px-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-[#8A8F98] min-w-0">
               <span className={`w-2 h-2 rounded-full shrink-0 ${colMeta.dotColor}`} />
               <span className="truncate">{getColumnTitle(task.columnId, customColumnTitles)}</span>

@@ -45,23 +45,23 @@ export const InboxSidebar: React.FC<Props> = ({
     setIsAdding(false);
   };
 
+  if (!isOpen) return null;
+
   return (
     <>
-      {isOpen && (
-        <div
-          className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity ${
-            isDragging ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          }`}
-          onClick={onClose}
-        />
-      )}
       <div
-        className={`fixed top-0 right-0 h-full h-[100dvh] w-full sm:w-80 bg-[#0E0E0F] border-l border-[#222222] z-50 transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        } ${isDragging ? 'pointer-events-none' : ''}`}
+        className={`fixed inset-0 bg-black/50 sm:backdrop-blur-xs z-40 transition-opacity ${
+          isDragging ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+        onClick={onClose}
+      />
+      <div
+        className={`fixed inset-y-0 right-0 h-dvh w-full sm:w-80 bg-[#0E0E0F] sm:border-l border-[#222222] z-50 flex flex-col ${
+          isDragging ? 'pointer-events-none' : ''
+        }`}
       >
-        <div className="shrink-0 border-b border-[#222222] bg-[#0E0E0F] pt-[env(safe-area-inset-top)]">
-          <div className="h-[58px] flex items-center justify-between px-4 sm:px-5">
+        <div className="shrink-0 border-b border-[#222222] bg-[#0E0E0F] pt-[calc(env(safe-area-inset-top)+0.35rem)] sm:pt-0">
+          <div className="h-[56px] flex items-center justify-between px-4 sm:px-5">
             <div className="flex items-center gap-2.5 text-[#F7F8F8]">
               <Inbox size={17} className="text-[#00BCC5]" />
               <span className="font-medium tracking-tight text-sm">Инбокс</span>
@@ -69,18 +69,18 @@ export const InboxSidebar: React.FC<Props> = ({
             </div>
             <button
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-2.5 sm:px-2 text-xs font-medium text-[#D1D5DB] sm:text-[#8A8F98] hover:text-[#F7F8F8] bg-[#1A1A1F] sm:bg-transparent hover:bg-[#1C1C20] border border-[#2B2B32] sm:border-transparent rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 sm:px-2 text-xs font-medium text-[#F7F8F8] sm:text-[#8A8F98] hover:text-[#F7F8F8] bg-[#1C1C22] sm:bg-transparent hover:bg-[#24242C] border border-[#303038] sm:border-transparent rounded-lg transition-colors cursor-pointer"
               aria-label="Закрыть Инбокс"
             >
               <span className="sm:hidden">Закрыть</span>
-              <X size={17} />
+              <X size={16} />
             </button>
           </div>
         </div>
 
         <div
           ref={setNodeRef}
-          className={`flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-2 transition-colors ${
+          className={`flex-1 min-h-0 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-2 transition-colors ${
             isOver ? 'bg-[#1A1A1C]/50' : ''
           }`}
         >

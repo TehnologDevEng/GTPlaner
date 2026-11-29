@@ -111,9 +111,9 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
   const pomoProgress = Math.round(((totalPomoSeconds - secondsLeft) / totalPomoSeconds) * 100);
 
   return (
-    <div className="h-full w-full bg-[#000000] overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-      <div className="min-h-full w-full flex flex-col px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-10 sm:px-8 sm:pt-[calc(2.5rem+env(safe-area-inset-top))] sm:pb-10 lg:px-12">
-        <div className="w-full max-w-[1040px] mx-auto my-auto space-y-6 sm:space-y-7 pb-6 md:pb-2">
+    <div className="flex-1 min-h-0 w-full bg-[#000000] overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+      <div className="md:min-h-full w-full md:flex md:flex-col px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-10 sm:px-8 sm:pt-[calc(2.5rem+env(safe-area-inset-top))] sm:pb-12 lg:px-12">
+        <div className="w-full max-w-[1040px] mx-auto md:my-auto space-y-5 sm:space-y-7">
           {/* Centered editorial header */}
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">

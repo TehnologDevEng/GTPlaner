@@ -259,7 +259,7 @@ export default function App() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex h-screen h-[100dvh] w-full bg-[#000000] text-[#F7F8F8] overflow-hidden selection:bg-[#00BCC5]/30 relative font-sans">
+      <div className="flex flex-col md:flex-row h-dvh w-full bg-[#000000] text-[#F7F8F8] overflow-hidden selection:bg-[#00BCC5]/30 relative font-sans">
         <Sidebar
           currentView={view}
           setView={setView}
@@ -272,7 +272,7 @@ export default function App() {
           onToggleCollapse={handleToggleSidebarCollapse}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0">
+        <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden relative">
           {view === 'board' && (
             <Board
               tasks={tasks}
