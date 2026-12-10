@@ -11,7 +11,6 @@ import {
   Circle,
   RefreshCw,
   ArrowRight,
-  Timer,
 } from 'lucide-react';
 import { CustomColumnTitles, Task } from '@/types';
 import { BOARD_COLUMNS, getColumnTitle } from '@/constants/columns';
@@ -87,24 +86,24 @@ export const CommandMenu: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[12vh] p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-100"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[12vh] p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-100"
       onClick={onClose}
     >
       <div
-        className="bg-[#121214] border border-[#2A2A2E] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+        className="bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search header */}
-        <div className="flex items-center px-4 py-3 border-b border-[#222224] gap-3">
-          <Search size={17} className="text-[#8A8F98] shrink-0" />
+        <div className="flex items-center px-4 py-3 border-b border-[var(--border-subtle)] gap-3">
+          <Search size={17} className="text-[var(--text-secondary)] shrink-0" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск задачи или быстрая команда (⌘K)..."
-            className="flex-1 bg-transparent text-sm text-[#F7F8F8] placeholder-[#555] focus:outline-none"
+            placeholder="Поиск задачи или быстрая команда..."
+            className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
-          <kbd className="text-[10px] text-[#8A8F98] border border-[#333] px-1.5 py-0.5 rounded">
+          <kbd className="text-[10px] text-[var(--text-secondary)] border border-[var(--border-strong)] px-1.5 py-0.5 rounded">
             Esc
           </kbd>
         </div>
@@ -114,7 +113,7 @@ export const CommandMenu: React.FC<Props> = ({
           {/* Quick-create task into any column */}
           {query.trim() && (
             <div className="px-2 py-1">
-              <span className="text-[10px] font-semibold text-[#666] uppercase tracking-wider px-2">
+              <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-2">
                 Создать задачу
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-1.5">
@@ -126,9 +125,9 @@ export const CommandMenu: React.FC<Props> = ({
                       setQuery('');
                       onClose();
                     }}
-                    className="flex items-center gap-1.5 px-2.5 py-2 text-xs text-[#8A8F98] hover:text-[#00BCC5] hover:bg-[#1A1A1E] rounded-lg border border-[#222] transition-colors text-left cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--bg-card-hover)] rounded-lg border border-[var(--border-subtle)] transition-colors text-left cursor-pointer"
                   >
-                    <Plus size={13} className="text-[#00BCC5] shrink-0" />
+                    <Plus size={13} className="text-[var(--accent)] shrink-0" />
                     <span className="truncate">{col.label}</span>
                   </button>
                 ))}
@@ -139,13 +138,13 @@ export const CommandMenu: React.FC<Props> = ({
           {/* Matching tasks */}
           {filteredTasks.length > 0 && (
             <div className="space-y-0.5">
-              <span className="text-[10px] font-semibold text-[#666] uppercase tracking-wider px-3">
+              <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-3">
                 Найденные задачи ({filteredTasks.length})
               </span>
               {filteredTasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-[#1A1A1E] rounded-lg transition-colors group"
+                  className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <button
@@ -154,9 +153,9 @@ export const CommandMenu: React.FC<Props> = ({
                       aria-label="Переключить статус"
                     >
                       {t.checked ? (
-                        <CheckCircle2 size={15} className="text-[#00BCC5]" />
+                        <CheckCircle2 size={15} className="text-[var(--accent)]" />
                       ) : (
-                        <Circle size={15} className="text-[#555] group-hover:text-[#888]" />
+                        <Circle size={15} className="text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]" />
                       )}
                     </button>
                     <button
@@ -164,14 +163,14 @@ export const CommandMenu: React.FC<Props> = ({
                         onSelectTask(t);
                         onClose();
                       }}
-                      className={`truncate text-left text-[#D1D5DB] hover:text-white cursor-pointer flex-1 ${
-                        t.checked ? 'line-through text-[#666]' : ''
+                      className={`truncate text-left text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer flex-1 ${
+                        t.checked ? 'line-through text-[var(--text-muted)]' : ''
                       }`}
                     >
                       {t.content}
                     </button>
                   </div>
-                  <span className="text-[11px] text-[#777] shrink-0">
+                  <span className="text-[11px] text-[var(--text-muted)] shrink-0">
                     {getColumnTitle(t.columnId, customColumnTitles)}
                   </span>
                 </div>
@@ -183,7 +182,7 @@ export const CommandMenu: React.FC<Props> = ({
           {!query.trim() && (
             <>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-semibold text-[#666] uppercase tracking-wider px-3">
+                <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-3">
                   Навигация
                 </span>
                 <button
@@ -191,13 +190,13 @@ export const CommandMenu: React.FC<Props> = ({
                     onNavigate('board');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Calendar size={15} className="text-[#00BCC5]" />
+                    <Calendar size={15} className="text-[var(--accent)]" />
                     <span>Сегодня (Доска задач)</span>
                   </div>
-                  <ArrowRight size={12} className="text-[#555]" />
+                  <ArrowRight size={12} className="text-[var(--text-muted)]" />
                 </button>
 
                 <button
@@ -205,13 +204,13 @@ export const CommandMenu: React.FC<Props> = ({
                     onNavigate('dashboard');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <LayoutDashboard size={15} className="text-[#00BCC5]" />
+                    <LayoutDashboard size={15} className="text-[var(--accent)]" />
                     <span>Дашборд, Фокус-таймер и аналитика</span>
                   </div>
-                  <ArrowRight size={12} className="text-[#555]" />
+                  <ArrowRight size={12} className="text-[var(--text-muted)]" />
                 </button>
 
                 <button
@@ -219,13 +218,13 @@ export const CommandMenu: React.FC<Props> = ({
                     onNavigate('archive');
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Archive size={15} className="text-[#00BCC5]" />
+                    <Archive size={15} className="text-[var(--accent)]" />
                     <span>Архив выполненных задач</span>
                   </div>
-                  <ArrowRight size={12} className="text-[#555]" />
+                  <ArrowRight size={12} className="text-[var(--text-muted)]" />
                 </button>
 
                 <button
@@ -233,18 +232,18 @@ export const CommandMenu: React.FC<Props> = ({
                     onToggleInbox();
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Inbox size={15} className="text-[#00BCC5]" />
+                    <Inbox size={15} className="text-[var(--accent)]" />
                     <span>Инбокс (Входящие идеи)</span>
                   </div>
-                  <kbd className="text-[10px] text-[#777]">I</kbd>
+                  <kbd className="text-[10px] text-[var(--text-muted)]">I</kbd>
                 </button>
               </div>
 
-              <div className="space-y-0.5 pt-2 border-t border-[#1C1C20]">
-                <span className="text-[10px] font-semibold text-[#666] uppercase tracking-wider px-3">
+              <div className="space-y-0.5 pt-2 border-t border-[var(--border-subtle)]">
+                <span className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-wider px-3">
                   Действия
                 </span>
 
@@ -253,10 +252,10 @@ export const CommandMenu: React.FC<Props> = ({
                     onArchiveCompleted();
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Archive size={15} className="text-[#8A8F98]" />
+                    <Archive size={15} className="text-[var(--text-secondary)]" />
                     <span>Перенести выполненные задачи в архив</span>
                   </div>
                 </button>
@@ -266,10 +265,10 @@ export const CommandMenu: React.FC<Props> = ({
                     await onForceSync();
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <RefreshCw size={15} className="text-[#8A8F98]" />
+                    <RefreshCw size={15} className="text-[var(--text-secondary)]" />
                     <span>Синхронизировать с облаком сейчас</span>
                   </div>
                 </button>
@@ -279,11 +278,11 @@ export const CommandMenu: React.FC<Props> = ({
                     onOpenSettings();
                     onClose();
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#D1D5DB] hover:text-[#F7F8F8] hover:bg-[#1A1A1E] rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Settings size={15} className="text-[#8A8F98]" />
-                    <span>Настройки, аккаунт и тест синхронизации</span>
+                    <Settings size={15} className="text-[var(--text-secondary)]" />
+                    <span>Настройки, тема и синхронизация</span>
                   </div>
                 </button>
               </div>

@@ -4,6 +4,7 @@ export type BoardColumnId = 'focus' | 'tasks' | 'calls' | 'habits' | 'personal';
 export type ColumnId = BoardColumnId | 'inbox' | 'archive';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
+export type AppTheme = 'dark' | 'paper';
 
 export interface Subtask {
   id: string;
@@ -21,6 +22,7 @@ export interface Task {
   order?: number;
   notes?: string;
   priority?: TaskPriority;
+  dueDate?: string;           // yyyy-MM-dd
   subtasks?: Subtask[];
   streak?: number;
   lastCompletedDate?: string; // yyyy-MM-dd

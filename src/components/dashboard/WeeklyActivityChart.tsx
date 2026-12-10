@@ -71,37 +71,37 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
   }, [tasks]);
 
   const getHeatColor = (count: number) => {
-    if (count === 0) return 'bg-[#1C1C20]';
-    if (count === 1) return 'bg-[#00BCC5]/30';
-    if (count <= 3) return 'bg-[#00BCC5]/55';
-    if (count <= 5) return 'bg-[#00BCC5]/80';
-    return 'bg-[#00BCC5]';
+    if (count === 0) return 'bg-[var(--bg-well)]';
+    if (count === 1) return 'bg-[#007F87]/30 dark:bg-[#00BCC5]/30';
+    if (count <= 3) return 'bg-[#007F87]/55 dark:bg-[#00BCC5]/55';
+    if (count <= 5) return 'bg-[#007F87]/80 dark:bg-[#00BCC5]/80';
+    return 'bg-[var(--accent)]';
   };
 
   return (
-    <section className="bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6 flex flex-col gap-6">
+    <section className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 flex flex-col gap-6 shadow-[0_1px_2px_rgba(31,29,26,0.04)] dark:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-[13px] font-medium text-[#8A8F98] flex items-center gap-2">
-            <BarChart3 size={14} className="text-[#00BCC5]" />
+          <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
+            <BarChart3 size={14} className="text-[var(--accent)]" />
             <span>Активность за 7 дней</span>
           </h2>
-          <div className="flex items-baseline gap-2.5 mt-2 text-xs text-[#8A8F98] tabular-nums">
+          <div className="flex items-baseline gap-2.5 mt-2 text-xs text-[var(--text-secondary)] tabular-nums">
             <span>
               За неделю:{' '}
-              <strong className="text-[#F7F8F8] font-semibold">{total7}</strong>
+              <strong className="text-[var(--text-primary)] font-semibold">{total7}</strong>
             </span>
-            <span aria-hidden="true" className="text-[#444]">·</span>
+            <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
             <span>
               Лучший день:{' '}
-              <strong className="text-[#F7F8F8] font-semibold">{bestDayCount}</strong>
+              <strong className="text-[var(--text-primary)] font-semibold">{bestDayCount}</strong>
             </span>
           </div>
         </div>
 
         {/* Compact 28-day mini heatmap */}
         <div className="flex flex-col sm:items-end gap-1.5">
-          <span className="text-[11px] text-[#6E727A]">Последние 28 дней</span>
+          <span className="text-[11px] text-[var(--text-muted)]">Последние 28 дней</span>
           <div className="grid grid-cols-14 gap-1">
             {last28Days.map((day) => (
               <div
@@ -124,24 +124,24 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
               className="flex flex-col items-center gap-2 h-full justify-end group"
               title={`${day.fullDate}: ${day.count}`}
             >
-              <span className="text-[11px] font-mono tabular-nums text-[#8A8F98] group-hover:text-[#F7F8F8] transition-colors h-4">
+              <span className="text-[11px] font-mono tabular-nums text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors h-4">
                 {day.count > 0 ? day.count : ''}
               </span>
               <div className="w-full max-w-[40px] flex-1 flex items-end">
                 <div
                   className={`w-full rounded-t-md transition-all duration-300 ${
                     day.isToday
-                      ? 'bg-[#00BCC5]'
+                      ? 'bg-[var(--accent)]'
                       : day.count > 0
-                      ? 'bg-[#00BCC5]/45 group-hover:bg-[#00BCC5]/75'
-                      : 'bg-[#1D1D22]'
+                      ? 'bg-[#007F87]/45 group-hover:bg-[#007F87]/75 dark:bg-[#00BCC5]/45 dark:group-hover:bg-[#00BCC5]/75'
+                      : 'bg-[var(--bg-well)]'
                   }`}
                   style={{ height: `${heightPct}%` }}
                 />
               </div>
               <span
                 className={`text-[11px] font-medium ${
-                  day.isToday ? 'text-[#00BCC5]' : 'text-[#7A7F88]'
+                  day.isToday ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 {day.label}

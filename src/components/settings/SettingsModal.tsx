@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  X, 
-  Cloud, 
-  LogOut, 
-  Loader2, 
-  Archive, 
-  Trash2, 
-  Keyboard, 
+import {
+  X,
+  Cloud,
+  LogOut,
+  Loader2,
+  Archive,
+  Trash2,
+  Keyboard,
   RefreshCw,
   Smartphone,
   ShieldCheck,
@@ -15,9 +15,11 @@ import {
   AlertTriangle,
   Copy,
   Check,
-  Activity
+  Activity,
+  Download,
+  Palette,
 } from 'lucide-react';
-import { SyncDiagnosticsResult, Task } from '@/types';
+import { AppTheme, CustomColumnTitles, SyncDiagnosticsResult, Task } from '@/types';
 import { getAuthErrorMessage, isInsideIframe, runSyncDiagnostic } from '../../lib/firebase';
 import { format } from 'date-fns';
 
@@ -28,6 +30,9 @@ interface Props {
   lastSyncError?: string | null;
   lastSyncedAt?: number | null;
   tasks: Task[];
+  customColumnTitles: CustomColumnTitles;
+  theme: AppTheme;
+  onChangeTheme: (next: AppTheme) => void;
   onArchiveCompleted: () => void;
   onClearArchive: (olderThanDays?: number) => void;
   onForceSync: () => Promise<void>;
@@ -40,6 +45,9 @@ export const SettingsModal: React.FC<Props> = ({
   lastSyncError,
   lastSyncedAt,
   tasks,
+  customColumnTitles,
+  theme,
+  onChangeTheme,
   onArchiveCompleted,
   onClearArchive,
   onForceSync,
@@ -59,6 +67,7 @@ export const SettingsModal: React.FC<Props> = ({
   const [isTestingSync, setIsTestingSync] = useState(false);
   const [diagResult, setDiagResult] = useState<SyncDiagnosticsResult | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [backupSaved, setBackupSaved] = useState(false);
 
   const inIframe = isInsideIframe();
 
@@ -114,90 +123,198 @@ export const SettingsModal: React.FC<Props> = ({
     setTimeout(() => setCopiedDomain(false), 2000);
   };
 
+  const handleExportBackup = () => {
+    const payload = {
+      app: 'MYPlaner',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      theme,
+      customColumnTitles,
+      tasks,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `myplaner-backup-${format(new Date(), 'yyyy-MM-dd')}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setBackupSaved(true);
+    setTimeout(() => setBackupSaved(false), 3000);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-      <div 
-        className="bg-[#121214] border border-[#262628] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] bg-black/65 backdrop-blur-sm animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#222224] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-medium text-[#F7F8F8] flex items-baseline gap-2">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h2 className="text-base font-medium text-[var(--text-primary)] flex items-baseline gap-2">
               <span>Настройки</span>
               <span className="font-signature text-[24px] leading-none tracking-wide">
-                <span className="text-[#00BCC5]">MY</span>Planer
+                <span className="text-[var(--accent)]">MY</span>Planer
               </span>
             </h2>
             {user && (
-              <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-[var(--success)] border border-emerald-500/25 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
                 Google подключен
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#8A8F98] hover:text-[#F7F8F8] hover:bg-[#1E1E22] rounded-lg transition-colors"
+            className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer"
+            aria-label="Закрыть настройки"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Tab switcher */}
-        <div className="px-6 pt-3 flex gap-2 border-b border-[#1E1E20]">
+        <div className="px-5 sm:px-6 pt-2 flex gap-2 border-b border-[var(--border-subtle)] overflow-x-auto">
           <button
             onClick={() => setActiveTab('sync')}
-            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'sync'
-                ? 'border-[#00BCC5] text-[#F7F8F8]'
-                : 'border-transparent text-[#8A8F98] hover:text-[#D1D5DB]'
+                ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Cloud size={15} />
-            <span>Синхронизация устройств</span>
+            <Cloud size={14} />
+            <span>Тема и облако</span>
           </button>
           <button
             onClick={() => setActiveTab('archive')}
-            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'archive'
-                ? 'border-[#00BCC5] text-[#F7F8F8]'
-                : 'border-transparent text-[#8A8F98] hover:text-[#D1D5DB]'
+                ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Archive size={15} />
-            <span>Управление архивом</span>
+            <Archive size={14} />
+            <span>Архив и бэкап</span>
             {completedOnBoardCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-[#00BCC5]/20 text-[#00BCC5] rounded-full text-[10px]">
+              <span className="px-1.5 py-0.2 bg-[var(--accent-soft)] text-[var(--accent)] rounded-full text-[10px] tabular-nums">
                 {completedOnBoardCount}
               </span>
             )}
           </button>
           <button
             onClick={() => setActiveTab('shortcuts')}
-            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium border-b-2 transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'shortcuts'
-                ? 'border-[#00BCC5] text-[#F7F8F8]'
-                : 'border-transparent text-[#8A8F98] hover:text-[#D1D5DB]'
+                ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Keyboard size={15} />
-            <span>Горячие клавиши</span>
+            <Keyboard size={14} />
+            <span>Клавиши</span>
           </button>
         </div>
 
         {/* Tab content */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {activeTab === 'sync' && (
-            <div className="space-y-4">
+            <div className="space-y-5">
+              {/* Theme Picker: Warm Moleskine Paper vs Obsidian Dark */}
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+                  <Palette size={13} className="text-[var(--accent)]" />
+                  <span>Оформление</span>
+                </h4>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Paper Moleskine card */}
+                  <button
+                    type="button"
+                    onClick={() => onChangeTheme('paper')}
+                    className={`group p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      theme === 'paper'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent-border)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {/* Tactile miniature Moleskine notebook preview */}
+                    <div
+                      className="h-14 rounded-lg border border-[#DFD7C7] mb-2.5 p-2 flex flex-col justify-between overflow-hidden"
+                      style={{
+                        backgroundColor: '#F4EFE6',
+                        backgroundImage: 'radial-gradient(rgba(31,29,26,0.12) 1px, transparent 1px)',
+                        backgroundSize: '8px 8px',
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="h-1.5 w-10 rounded-full bg-[#1F1D1A]/75" />
+                        <span className="h-1.5 w-4 rounded-full bg-[#007F87]" />
+                      </div>
+                      <div className="bg-[#FAF7F0] border border-[#DFD7C7] rounded px-1.5 py-1 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#007F87]" />
+                        <span className="h-1.5 flex-1 rounded-full bg-[#1F1D1A]/25" />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-medium text-[var(--text-primary)]">
+                        Бумага Moleskine
+                      </span>
+                      {theme === 'paper' && <Check size={14} className="text-[var(--accent)] shrink-0" />}
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                      Тёплая слоновая бумага
+                    </p>
+                  </button>
+
+                  {/* Obsidian Dark card */}
+                  <button
+                    type="button"
+                    onClick={() => onChangeTheme('dark')}
+                    className={`group p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      theme === 'dark'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent-border)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {/* Miniature Obsidian dark preview */}
+                    <div className="h-14 rounded-lg border border-[#242429] bg-[#000000] mb-2.5 p-2 flex flex-col justify-between overflow-hidden">
+                      <div className="flex items-center justify-between">
+                        <span className="h-1.5 w-10 rounded-full bg-[#F7F8F8]/75" />
+                        <span className="h-1.5 w-4 rounded-full bg-[#00BCC5]" />
+                      </div>
+                      <div className="bg-[#121214] border border-[#242429] rounded px-1.5 py-1 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#00BCC5]" />
+                        <span className="h-1.5 flex-1 rounded-full bg-[#F7F8F8]/25" />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-medium text-[var(--text-primary)]">
+                        Чёрный обсидиан
+                      </span>
+                      {theme === 'dark' && <Check size={14} className="text-[var(--accent)] shrink-0" />}
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                      Глубокая тёмная тема
+                    </p>
+                  </button>
+                </div>
+              </div>
+
               {/* Iframe advice banner if user not yet signed in */}
               {!user && inIframe && (
-                <div className="p-3 bg-[#00BCC5]/10 border border-[#00BCC5]/20 rounded-xl flex items-start justify-between gap-3">
+                <div className="p-3 bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-xl flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#00BCC5]">
+                    <p className="text-xs font-medium text-[var(--accent)]">
                       Окно предпросмотра (iframe)
                     </p>
-                    <p className="text-[11px] text-[#A1A1AA] leading-relaxed">
+                    <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
                       Браузеры блокируют окна авторизации Google внутри фреймов. Для быстрого и безошибочного входа откройте планер в отдельной вкладке:
                     </p>
                   </div>
@@ -205,7 +322,7 @@ export const SettingsModal: React.FC<Props> = ({
                     href={typeof window !== 'undefined' ? window.location.href : '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-[#00BCC5] hover:bg-[#00A5AD] text-white rounded-lg text-xs font-medium shadow-sm transition-all cursor-pointer no-underline"
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg text-xs font-medium shadow-sm transition-all cursor-pointer no-underline"
                   >
                     <ExternalLink size={13} />
                     <span>Открыть во вкладке</span>
@@ -214,26 +331,26 @@ export const SettingsModal: React.FC<Props> = ({
               )}
 
               {/* Account card */}
-              <div className="p-4 bg-[#18181B] border border-[#2A2A2E] rounded-xl space-y-3">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
+              <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     {user?.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt="Avatar"
-                        className="w-11 h-11 rounded-full object-cover ring-2 ring-[#00BCC5]/40"
+                        className="w-11 h-11 rounded-full object-cover ring-2 ring-[var(--accent-border)] shrink-0"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-full bg-[#202024] text-[#00BCC5] flex items-center justify-center font-semibold text-base border border-[#333]">
+                      <div className="w-11 h-11 rounded-full bg-[var(--bg-card)] text-[var(--accent)] flex items-center justify-center font-semibold text-base border border-[var(--border-strong)] shrink-0">
                         {user?.displayName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'G'}
                       </div>
                     )}
-                    <div>
-                      <h3 className="text-sm font-medium text-[#F7F8F8]">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium text-[var(--text-primary)] truncate">
                         {user ? user.displayName || 'Google-пользователь' : 'Гостевой режим (офлайн)'}
                       </h3>
-                      <p className="text-xs text-[#8A8F98]">
+                      <p className="text-xs text-[var(--text-secondary)] truncate">
                         {user ? user.email : 'Войдите для синхронизации с iPad, телефоном и ПК'}
                       </p>
                     </div>
@@ -242,7 +359,7 @@ export const SettingsModal: React.FC<Props> = ({
                   {user ? (
                     <button
                       onClick={signOut}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#EA4335] hover:bg-[#EA4335]/10 border border-[#EA4335]/20 rounded-lg transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[var(--danger)] hover:bg-[var(--danger-soft)] border border-[var(--danger)]/30 rounded-lg transition-colors cursor-pointer"
                     >
                       <LogOut size={13} />
                       <span>Выйти</span>
@@ -251,7 +368,7 @@ export const SettingsModal: React.FC<Props> = ({
                     <button
                       onClick={handleSignIn}
                       disabled={isSigningIn}
-                      className="shrink-0 flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#00BCC5] hover:bg-[#00A5AD] active:scale-[0.98] rounded-lg transition-all shadow-md shadow-[#00BCC5]/20 disabled:opacity-50 cursor-pointer"
+                      className="shrink-0 flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-[0.98] rounded-lg transition-all shadow-sm disabled:opacity-50 cursor-pointer"
                     >
                       {isSigningIn ? (
                         <Loader2 size={14} className="animate-spin" />
@@ -282,60 +399,63 @@ export const SettingsModal: React.FC<Props> = ({
 
                 {/* Detailed Error Diagnostic Card */}
                 {authError && (
-                  <div className="p-4 bg-red-950/20 border border-red-800/40 rounded-xl space-y-3 animate-in fade-in duration-150">
+                  <div className="p-4 bg-[var(--danger-soft)] border border-[var(--danger)]/35 rounded-xl space-y-3 animate-in fade-in duration-150">
                     <div className="flex items-start gap-2.5">
-                      <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
+                      <AlertTriangle size={18} className="text-[var(--warning)] shrink-0 mt-0.5" />
                       <div className="space-y-1 flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-semibold text-amber-300">
-                            {authError.code === 'auth/unauthorized-domain' 
-                              ? 'Требуется добавить домен в Firebase Console' 
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-xs font-semibold text-[var(--text-primary)]">
+                            {authError.code === 'auth/unauthorized-domain'
+                              ? 'Требуется добавить домен в Firebase Console'
                               : authError.title}
                           </h4>
                           {authError.code && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 bg-red-900/40 text-red-300 rounded border border-red-800/30">
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[var(--bg-card)] text-[var(--danger)] rounded border border-[var(--danger)]/30">
                               {authError.code}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-red-200/90 leading-relaxed">
+                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                           {authError.message}
                         </p>
                       </div>
                     </div>
 
-                    {/* Specific step-by-step interactive guide for auth/unauthorized-domain */}
                     {authError.code === 'auth/unauthorized-domain' ? (
-                      <div className="pt-2.5 border-t border-red-900/40 space-y-3">
-                        <div className="p-3 bg-[#18181B] border border-[#2A2A2E] rounded-lg space-y-2 text-xs">
-                          <p className="text-[#D1D5DB] font-medium flex items-center gap-1.5">
-                            <span>Как включить вход для GitHub Pages (3 простых шага):</span>
+                      <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-3">
+                        <div className="p-3 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-lg space-y-2 text-xs">
+                          <p className="text-[var(--text-primary)] font-medium">
+                            Как включить вход для домена (3 шага):
                           </p>
-                          <ol className="list-decimal list-inside space-y-1.5 text-[#A1A1AA] text-[11px] leading-relaxed">
+                          <ol className="list-decimal list-inside space-y-1.5 text-[var(--text-secondary)] text-[11px] leading-relaxed">
                             <li>
                               Скопируйте ваш домен:
                               <div className="mt-1 flex items-center gap-2">
-                                <span className="font-mono bg-[#222226] text-[#00BCC5] px-2 py-1 rounded border border-[#333]">
+                                <span className="font-mono bg-[var(--bg-well)] text-[var(--accent)] px-2 py-1 rounded border border-[var(--border-subtle)]">
                                   {window.location.hostname}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={handleCopyDomain}
-                                  className="flex items-center gap-1 px-2.5 py-1 bg-[#28282E] hover:bg-[#323238] text-[#F7F8F8] rounded border border-[#3E3E44] text-[11px] transition-colors"
+                                  className="flex items-center gap-1 px-2.5 py-1 bg-[var(--bg-elevated)] hover:bg-[var(--bg-well)] text-[var(--text-primary)] rounded border border-[var(--border-strong)] text-[11px] transition-colors cursor-pointer"
                                 >
-                                  {copiedDomain ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                                  {copiedDomain ? (
+                                    <Check size={12} className="text-[var(--success)]" />
+                                  ) : (
+                                    <Copy size={12} />
+                                  )}
                                   <span>{copiedDomain ? 'Скопировано!' : 'Скопировать'}</span>
                                 </button>
                               </div>
                             </li>
                             <li className="pt-1">
-                              Перейдите в консоль проекта Firebase в раздел настроек авторизации:
+                              Откройте настройки авторизации в Firebase Console:
                               <div className="mt-1">
                                 <a
-                                  href={`https://console.firebase.google.com/project/gen-lang-client-0295430383/authentication/settings`}
+                                  href="https://console.firebase.google.com/project/gen-lang-client-0295430383/authentication/settings"
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#00BCC5] hover:bg-[#00A5AD] text-white rounded-md font-medium text-xs shadow-sm transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-md font-medium text-xs shadow-sm transition-colors"
                                 >
                                   <ExternalLink size={13} />
                                   <span>Открыть Firebase Console (Authorized domains)</span>
@@ -343,32 +463,35 @@ export const SettingsModal: React.FC<Props> = ({
                               </div>
                             </li>
                             <li className="pt-1">
-                              В блоке <strong className="text-[#F7F8F8]">Authorized domains</strong> (Доверенные домены) нажмите <strong className="text-[#F7F8F8]">Add domain</strong>, вставьте скопированный домен <span className="font-mono text-[#00BCC5]">{window.location.hostname}</span> и нажмите <strong className="text-[#F7F8F8]">Done</strong>.
+                              В блоке <strong className="text-[var(--text-primary)]">Authorized domains</strong> нажмите{' '}
+                              <strong className="text-[var(--text-primary)]">Add domain</strong>, вставьте{' '}
+                              <span className="font-mono text-[var(--accent)]">{window.location.hostname}</span> и нажмите{' '}
+                              <strong className="text-[var(--text-primary)]">Done</strong>.
                             </li>
                           </ol>
                         </div>
 
-                        <div className="flex items-center justify-between pt-1 text-[11px] text-[#8A8F98]">
-                          <span>После сохранения в Firebase нажмите кнопку входа повторно:</span>
+                        <div className="flex items-center justify-between pt-1 text-[11px] text-[var(--text-secondary)]">
+                          <span>После сохранения нажмите кнопку входа повторно:</span>
                           <button
                             type="button"
                             onClick={handleSignIn}
                             disabled={isSigningIn}
-                            className="flex items-center gap-1.5 px-3 py-1 bg-[#222226] hover:bg-[#2C2C32] text-[#F7F8F8] border border-[#3A3A40] rounded-md transition-colors"
+                            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-md transition-colors cursor-pointer"
                           >
-                            <RefreshCw size={11} className={isSigningIn ? 'animate-spin text-[#00BCC5]' : ''} />
+                            <RefreshCw size={11} className={isSigningIn ? 'animate-spin text-[var(--accent)]' : ''} />
                             <span>Повторить вход</span>
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="pt-2 border-t border-red-900/40 flex flex-wrap items-center gap-2">
+                      <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2">
                         {inIframe && (
                           <a
                             href={typeof window !== 'undefined' ? window.location.href : '#'}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00BCC5] hover:bg-[#00A5AD] text-white rounded-lg text-xs font-medium transition-colors shadow-sm cursor-pointer no-underline"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg text-xs font-medium transition-colors shadow-sm cursor-pointer no-underline"
                           >
                             <ExternalLink size={13} />
                             <span>Открыть в новой вкладке</span>
@@ -379,9 +502,9 @@ export const SettingsModal: React.FC<Props> = ({
                           type="button"
                           onClick={handleSignIn}
                           disabled={isSigningIn}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#26262A] hover:bg-[#323238] text-[#F7F8F8] border border-[#3E3E44] rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg text-xs font-medium transition-colors cursor-pointer"
                         >
-                          <RefreshCw size={12} className={isSigningIn ? 'animate-spin text-[#00BCC5]' : ''} />
+                          <RefreshCw size={12} className={isSigningIn ? 'animate-spin text-[var(--accent)]' : ''} />
                           <span>Повторить вход</span>
                         </button>
                       </div>
@@ -390,26 +513,26 @@ export const SettingsModal: React.FC<Props> = ({
                 )}
 
                 {user && (
-                  <div className="pt-3 border-t border-[#262628] space-y-3 text-xs">
+                  <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[#8A8F98]">Статус:</span>
+                        <span className="text-[var(--text-secondary)]">Статус:</span>
                         {syncStatus === 'syncing' ? (
-                          <span className="text-[#00BCC5] flex items-center gap-1 font-medium">
+                          <span className="text-[var(--accent)] flex items-center gap-1 font-medium">
                             <Loader2 size={12} className="animate-spin" /> Синхронизируется...
                           </span>
                         ) : syncStatus === 'synced' ? (
-                          <span className="text-emerald-400 flex items-center gap-1.5 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          <span className="text-[var(--success)] flex items-center gap-1.5 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
                             <span>В сети</span>
                             {lastSyncedAt && (
-                              <span className="text-[#777] font-normal tabular-nums">
+                              <span className="text-[var(--text-muted)] font-normal tabular-nums">
                                 · {format(new Date(lastSyncedAt), 'HH:mm:ss')}
                               </span>
                             )}
                           </span>
                         ) : (
-                          <span className="text-amber-400">Офлайн / ожидание сети</span>
+                          <span className="text-[var(--warning)]">Офлайн / ожидание сети</span>
                         )}
                       </div>
 
@@ -417,7 +540,7 @@ export const SettingsModal: React.FC<Props> = ({
                         <button
                           onClick={handleRunDiagnostic}
                           disabled={isTestingSync}
-                          className="flex items-center gap-1.5 text-xs text-[#00BCC5] hover:bg-[#00BCC5]/15 bg-[#00BCC5]/10 border border-[#00BCC5]/30 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 text-xs text-[var(--accent)] hover:opacity-90 bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2.5 py-1 rounded-md transition-opacity cursor-pointer"
                         >
                           <Activity size={12} className={isTestingSync ? 'animate-pulse' : ''} />
                           <span>{isTestingSync ? 'Проверка...' : 'Тест связи'}</span>
@@ -425,16 +548,16 @@ export const SettingsModal: React.FC<Props> = ({
                         <button
                           onClick={handleManualSync}
                           disabled={isSyncingManual}
-                          className="flex items-center gap-1.5 text-xs text-[#8A8F98] hover:text-[#F7F8F8] bg-[#222226] hover:bg-[#2C2C32] px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-subtle)] px-2.5 py-1 rounded-md transition-colors cursor-pointer"
                         >
-                          <RefreshCw size={12} className={isSyncingManual ? 'animate-spin text-[#00BCC5]' : ''} />
+                          <RefreshCw size={12} className={isSyncingManual ? 'animate-spin text-[var(--accent)]' : ''} />
                           <span>Синхронизировать</span>
                         </button>
                       </div>
                     </div>
 
                     {lastSyncError && (
-                      <div className="p-2.5 bg-red-950/30 border border-red-800/40 rounded-lg text-[11px] text-red-300 break-words">
+                      <div className="p-2.5 bg-[var(--danger-soft)] border border-[var(--danger)]/35 rounded-lg text-[11px] text-[var(--danger)] break-words">
                         Ошибка синхронизации: {lastSyncError}
                       </div>
                     )}
@@ -443,8 +566,8 @@ export const SettingsModal: React.FC<Props> = ({
                       <div
                         className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
                           diagResult.ok
-                            ? 'bg-emerald-950/30 border-emerald-800/40 text-emerald-300'
-                            : 'bg-red-950/30 border-red-800/40 text-red-300'
+                            ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--success)]'
+                            : 'bg-[var(--danger-soft)] border-[var(--danger)]/35 text-[var(--danger)]'
                         }`}
                       >
                         <div className="flex items-center justify-between font-medium">
@@ -456,14 +579,14 @@ export const SettingsModal: React.FC<Props> = ({
                           <span className="font-mono tabular-nums">{diagResult.latencyMs} мс</span>
                         </div>
                         {diagResult.error && (
-                          <p className="text-red-200/80 break-words">{diagResult.error}</p>
+                          <p className="opacity-90 break-words">{diagResult.error}</p>
                         )}
                       </div>
                     )}
                   </div>
                 )}
                 {syncSuccessMessage && (
-                  <p className="text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-800/30 px-3 py-1.5 rounded-md">
+                  <p className="text-xs text-[var(--success)] bg-emerald-500/10 border border-emerald-500/25 px-3 py-1.5 rounded-md">
                     {syncSuccessMessage}
                   </p>
                 )}
@@ -471,26 +594,26 @@ export const SettingsModal: React.FC<Props> = ({
 
               {/* How it works */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-semibold text-[#8A8F98] uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                   Как работает синхронизация
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  <div className="p-3 bg-[#161618] border border-[#262628] rounded-xl space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#F7F8F8]">
-                      <Smartphone size={14} className="text-[#00BCC5]" />
+                  <div className="p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+                      <Smartphone size={14} className="text-[var(--accent)]" />
                       <span>iPad, Телефон и ПК</span>
                     </div>
-                    <p className="text-[12px] text-[#8A8F98] leading-relaxed">
-                      Войдите под одним Google-аккаунтом на iPad и телефоне — задачи обновляются мгновенно на всех экранах без перезагрузки.
+                    <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
+                      Войдите под одним Google-аккаунтом на iPad и телефоне — задачи и выбранная тема обновляются мгновенно на всех экранах.
                     </p>
                   </div>
 
-                  <div className="p-3 bg-[#161618] border border-[#262628] rounded-xl space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#F7F8F8]">
-                      <ShieldCheck size={14} className="text-[#00BCC5]" />
+                  <div className="p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+                      <ShieldCheck size={14} className="text-[var(--accent)]" />
                       <span>Безопасность</span>
                     </div>
-                    <p className="text-[12px] text-[#8A8F98] leading-relaxed">
+                    <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                       Задачи хранятся в защищенной базе Google Firestore и изолированы по вашему персональному User ID.
                     </p>
                   </div>
@@ -501,35 +624,68 @@ export const SettingsModal: React.FC<Props> = ({
 
           {activeTab === 'archive' && (
             <div className="space-y-4">
-              <div className="p-4 bg-[#18181B] border border-[#2A2A2E] rounded-xl space-y-3">
-                <div className="flex items-center justify-between">
+              {/* JSON Backup Export */}
+              <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-sm font-medium text-[#F7F8F8]">Архивация выполненных задач</h4>
-                    <p className="text-xs text-[#8A8F98] mt-0.5">
-                      На доске сейчас <span className="text-[#F7F8F8] font-semibold">{completedOnBoardCount}</span> завершенных задач.
+                    <h4 className="text-sm font-medium text-[var(--text-primary)]">
+                      Резервная копия данных (JSON)
+                    </h4>
+                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                      Скачайте все задачи, привычки, заметки и архив одним файлом.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--accent)] bg-[var(--accent-soft)] hover:opacity-90 border border-[var(--accent-border)] rounded-lg transition-opacity cursor-pointer whitespace-nowrap"
+                  >
+                    {backupSaved ? <Check size={14} /> : <Download size={14} />}
+                    <span>{backupSaved ? 'Файл сохранён' : 'Скачать JSON'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Manual archive completed */}
+              <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-sm font-medium text-[var(--text-primary)]">
+                      Архивация выполненных задач
+                    </h4>
+                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                      На доске сейчас{' '}
+                      <span className="text-[var(--text-primary)] font-semibold tabular-nums">
+                        {completedOnBoardCount}
+                      </span>{' '}
+                      завершенных задач.
                     </p>
                   </div>
                   <button
                     onClick={onArchiveCompleted}
                     disabled={completedOnBoardCount === 0}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#00BCC5] hover:bg-[#00A5AD] disabled:opacity-40 disabled:hover:bg-[#00BCC5] rounded-lg transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 rounded-lg transition-colors shadow-sm cursor-pointer whitespace-nowrap"
                   >
                     <Archive size={14} />
                     <span>Перенести в архив сейчас</span>
                   </button>
                 </div>
-                <p className="text-[12px] text-[#8A8F98] leading-relaxed border-t border-[#262628] pt-2">
-                  💡 При наступлении нового дня выполненные задачи автоматически перемещаются в Архив с сохранением исходной категории и даты.
+                <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)] pt-2">
+                  При наступлении нового дня выполненные задачи автоматически перемещаются в Архив с сохранением исходной категории и даты.
                 </p>
               </div>
 
               {/* Clear archive */}
-              <div className="p-4 bg-[#18181B] border border-[#2A2A2E] rounded-xl space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-sm font-medium text-[#F7F8F8]">Очистить архив</h4>
-                    <p className="text-xs text-[#8A8F98] mt-0.5">
-                      Всего в архиве хранится: <span className="text-[#F7F8F8] font-semibold">{inArchiveCount}</span> задач
+                    <h4 className="text-sm font-medium text-[var(--text-primary)]">Очистить архив</h4>
+                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                      Всего в архиве хранится:{' '}
+                      <span className="text-[var(--text-primary)] font-semibold tabular-nums">
+                        {inArchiveCount}
+                      </span>{' '}
+                      задач
                     </p>
                   </div>
 
@@ -540,13 +696,13 @@ export const SettingsModal: React.FC<Props> = ({
                           onClearArchive();
                           setConfirmClear(false);
                         }}
-                        className="px-2.5 py-1 text-xs text-red-400 bg-red-950/40 border border-red-800/40 rounded-lg hover:bg-red-950"
+                        className="px-2.5 py-1 text-xs text-[var(--danger)] bg-[var(--danger-soft)] border border-[var(--danger)]/35 rounded-lg cursor-pointer"
                       >
                         Да, удалить все
                       </button>
                       <button
                         onClick={() => setConfirmClear(false)}
-                        className="px-2.5 py-1 text-xs text-[#8A8F98] hover:text-[#F7F8F8]"
+                        className="px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                       >
                         Отмена
                       </button>
@@ -555,7 +711,7 @@ export const SettingsModal: React.FC<Props> = ({
                     <button
                       onClick={() => setConfirmClear(true)}
                       disabled={inArchiveCount === 0}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#8A8F98] hover:text-[#EA4335] hover:bg-[#222] border border-[#333] rounded-lg transition-colors disabled:opacity-40"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] border border-[var(--border-strong)] rounded-lg transition-colors disabled:opacity-40 cursor-pointer"
                     >
                       <Trash2 size={13} />
                       <span>Очистить весь архив</span>
@@ -568,28 +724,34 @@ export const SettingsModal: React.FC<Props> = ({
 
           {activeTab === 'shortcuts' && (
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-[#8A8F98] uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                 Быстрые сочетания клавиш
               </h4>
               <div className="space-y-2">
-                <div className="p-2.5 bg-[#18181B] border border-[#262628] rounded-xl flex items-center justify-between">
-                  <span className="text-xs text-[#F7F8F8]">Открыть Командное меню</span>
+                <div className="p-2.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl flex items-center justify-between">
+                  <span className="text-xs text-[var(--text-primary)]">Открыть Командное меню</span>
                   <div className="flex items-center gap-1">
-                    <kbd className="px-2 py-0.5 bg-[#222226] border border-[#333] rounded text-[11px] text-[#8A8F98]">⌘</kbd>
-                    <kbd className="px-2 py-0.5 bg-[#222226] border border-[#333] rounded text-[11px] text-[#8A8F98]">K</kbd>
+                    <kbd className="px-2 py-0.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-[11px] text-[var(--text-secondary)]">
+                      ⌘
+                    </kbd>
+                    <kbd className="px-2 py-0.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-[11px] text-[var(--text-secondary)]">
+                      K
+                    </kbd>
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-[#18181B] border border-[#262628] rounded-xl flex items-center justify-between">
-                  <span className="text-xs text-[#F7F8F8]">Открыть / скрыть Инбокс</span>
-                  <div className="flex items-center gap-1">
-                    <kbd className="px-2 py-0.5 bg-[#222226] border border-[#333] rounded text-[11px] text-[#8A8F98]">I</kbd>
-                  </div>
+                <div className="p-2.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl flex items-center justify-between">
+                  <span className="text-xs text-[var(--text-primary)]">Открыть / скрыть Инбокс</span>
+                  <kbd className="px-2 py-0.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-[11px] text-[var(--text-secondary)]">
+                    I
+                  </kbd>
                 </div>
 
-                <div className="p-2.5 bg-[#18181B] border border-[#262628] rounded-xl flex items-center justify-between">
-                  <span className="text-xs text-[#F7F8F8]">Закрыть любое окно</span>
-                  <kbd className="px-2 py-0.5 bg-[#222226] border border-[#333] rounded text-[11px] text-[#8A8F98]">Esc</kbd>
+                <div className="p-2.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl flex items-center justify-between">
+                  <span className="text-xs text-[var(--text-primary)]">Закрыть любое окно</span>
+                  <kbd className="px-2 py-0.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-[11px] text-[var(--text-secondary)]">
+                    Esc
+                  </kbd>
                 </div>
               </div>
             </div>
@@ -597,17 +759,17 @@ export const SettingsModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-[#0E0E10] border-t border-[#222224] flex items-center justify-between">
-          <div className="text-[11px] text-[#8A8F98] flex items-center gap-1.5">
+        <div className="px-5 sm:px-6 py-3.5 bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-1.5">
             {inIframe && (
-              <span className="text-amber-400/80">
+              <span className="text-[var(--warning)]">
                 Совет: для лучшей работы на iPad откройте в Safari на весь экран
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-medium text-[#F7F8F8] bg-[#1E1E22] hover:bg-[#28282E] rounded-lg transition-colors border border-[#333]"
+            className="px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors border border-[var(--border-strong)] cursor-pointer"
           >
             Готово
           </button>

@@ -9,6 +9,8 @@ import { COLUMN_META } from '@/constants/columns';
 interface Props {
   column: Column;
   tasks: Task[];
+  totalColumnCount?: number;
+  isFiltered?: boolean;
   onToggleTask: (id: string) => void;
   onAddTask: (columnId: string, content: string) => void;
   onUpdateTask: (id: string, updates: Partial<Task>) => void;
@@ -20,6 +22,8 @@ interface Props {
 export const BoardColumn: React.FC<Props> = ({
   column,
   tasks,
+  totalColumnCount,
+  isFiltered,
   onToggleTask,
   onAddTask,
   onUpdateTask,
@@ -65,10 +69,10 @@ export const BoardColumn: React.FC<Props> = ({
     setIsRenaming(false);
   };
 
-  const columnColor = COLUMN_META[column.id]?.dotColor || 'bg-[#00BCC5]';
+  const columnColor = COLUMN_META[column.id]?.dotColor || 'bg-[var(--accent)]';
 
   return (
-    <div className="w-[290px] sm:w-[300px] shrink-0 flex flex-col max-h-full">
+    <div className="w-[82vw] max-w-[310px] sm:w-[300px] shrink-0 flex flex-col max-h-full">
       <div className="group/col flex items-center justify-between mb-3 px-1 gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${columnColor}`} />
@@ -88,21 +92,21 @@ export const BoardColumn: React.FC<Props> = ({
                   setIsRenaming(false);
                 }
               }}
-              className="w-full bg-[#161618] border border-[#00BCC5] rounded px-1.5 py-0.5 text-[13px] font-medium text-[#F7F8F8] outline-none"
+              className="w-full bg-[var(--bg-card)] border border-[var(--accent)] rounded px-1.5 py-0.5 text-[13px] font-medium text-[var(--text-primary)] outline-none"
             />
           ) : (
             <div className="flex items-center gap-1.5 min-w-0">
               <h3
                 onDoubleClick={() => setIsRenaming(true)}
                 title="Двойной клик для переименования"
-                className="font-medium text-[#F7F8F8] text-[13px] tracking-tight truncate cursor-text"
+                className="font-medium text-[var(--text-primary)] text-[13px] tracking-tight truncate cursor-text"
               >
                 {column.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsRenaming(true)}
-                className="p-0.5 text-[#555] hover:text-[#F7F8F8] opacity-0 group-hover/col:opacity-100 transition-opacity cursor-pointer shrink-0"
+                className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 group-hover/col:opacity-100 transition-opacity cursor-pointer shrink-0"
                 title="Переименовать колонку"
                 aria-label="Переименовать колонку"
               >
@@ -111,7 +115,7 @@ export const BoardColumn: React.FC<Props> = ({
             </div>
           )}
         </div>
-        <span className="text-[11px] font-medium text-[#8A8F98] tabular-nums shrink-0">
+        <span className="text-[11px] font-medium text-[var(--text-secondary)] tabular-nums shrink-0">
           {tasks.length}
         </span>
       </div>
@@ -120,7 +124,7 @@ export const BoardColumn: React.FC<Props> = ({
       <div
         ref={setNodeRef}
         className={`flex-1 overflow-y-auto space-y-2 pb-2 min-h-[100px] rounded-xl transition-colors ${
-          isOver ? 'bg-[#1A1A1C]/50' : ''
+          isOver ? 'bg-[var(--bg-card-hover)]/70' : ''
         }`}
       >
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
@@ -135,6 +139,12 @@ export const BoardColumn: React.FC<Props> = ({
             />
           ))}
         </SortableContext>
+
+        {isFiltered && tasks.length === 0 && (totalColumnCount ?? 0) > 0 && (
+          <p className="text-xs text-[var(--text-muted)] px-2 py-3">
+            Скрыто фильтром ({totalColumnCount})
+          </p>
+        )}
 
         {isAdding ? (
           <form onSubmit={handleAdd} className="mt-2">
@@ -151,7 +161,7 @@ export const BoardColumn: React.FC<Props> = ({
                   setIsAdding(false);
                 }
               }}
-              className="w-full bg-[#161618] border border-[#00BCC5] rounded-xl p-3 text-[13px] text-[#F7F8F8] outline-none"
+              className="w-full bg-[var(--bg-card)] border border-[var(--accent)] rounded-xl p-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none shadow-sm"
               placeholder={
                 column.id === 'habits' ? 'Новая привычка...' : 'Введите задачу...'
               }
@@ -160,7 +170,7 @@ export const BoardColumn: React.FC<Props> = ({
         ) : (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-2 text-[13px] text-[#8A8F98] hover:text-[#F7F8F8] p-2 hover:bg-[#1A1A1C] rounded-lg transition-colors mt-1 w-full text-left font-medium cursor-pointer"
+            className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors mt-1 w-full text-left font-medium cursor-pointer"
           >
             <Plus size={14} />
             <span>{column.id === 'habits' ? 'Новая привычка' : 'Новая задача'}</span>

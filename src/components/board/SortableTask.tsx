@@ -1,8 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Task } from '@/types';
-import { GripVertical, Circle, CheckCircle2, Pencil, Trash2, Flame, FileText, ListChecks } from 'lucide-react';
+import {
+  GripVertical,
+  Circle,
+  CheckCircle2,
+  Pencil,
+  Trash2,
+  Flame,
+  FileText,
+  ListChecks,
+  Calendar,
+} from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { addDays, format } from 'date-fns';
+import { ru } from 'date-fns/locale';
 
 interface Props {
   task: Task;
@@ -14,10 +26,45 @@ interface Props {
 }
 
 const PRIORITY_DOT: Record<string, string> = {
-  high: 'bg-rose-500',
-  medium: 'bg-amber-400',
-  low: 'bg-sky-400',
+  high: 'bg-[#C84638] dark:bg-rose-500',
+  medium: 'bg-[#C97A16] dark:bg-amber-400',
+  low: 'bg-[#2B7A9E] dark:bg-sky-400',
 };
+
+function formatDueMeta(dueDate?: string, checked?: boolean): { label: string; className: string } | null {
+  if (!dueDate) return null;
+  const parts = dueDate.split('-').map(Number);
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+
+  const now = new Date();
+  const todayKey = format(now, 'yyyy-MM-dd');
+  const tomorrowKey = format(addDays(now, 1), 'yyyy-MM-dd');
+  const parsedDate = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  const shortDate = format(parsedDate, 'd MMM', { locale: ru }).replace('.', '');
+
+  if (!checked && dueDate < todayKey) {
+    return {
+      label: `Просрочено · ${shortDate}`,
+      className: 'text-[var(--danger)] font-medium',
+    };
+  }
+  if (dueDate === todayKey) {
+    return {
+      label: 'Сегодня',
+      className: checked ? 'text-[var(--text-muted)]' : 'text-[var(--accent)] font-medium',
+    };
+  }
+  if (dueDate === tomorrowKey) {
+    return {
+      label: 'Завтра',
+      className: 'text-[var(--text-secondary)]',
+    };
+  }
+  return {
+    label: shortDate,
+    className: 'text-[var(--text-secondary)]',
+  };
+}
 
 export const SortableTask: React.FC<Props> = ({
   task,
@@ -58,14 +105,15 @@ export const SortableTask: React.FC<Props> = ({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    touchAction: isEditing ? ('auto' as const) : ('none' as const),
+    touchAction: isEditing ? ('auto' as const) : isDragging ? ('none' as const) : ('pan-y' as const),
   };
 
   const subtasksTotal = task.subtasks?.length || 0;
   const subtasksDone = task.subtasks?.filter((s) => s.checked).length || 0;
   const hasNotes = Boolean(task.notes && task.notes.trim().length > 0);
   const showStreak = task.columnId === 'habits' && (task.streak || 0) > 0;
-  const hasMeta = showStreak || subtasksTotal > 0 || hasNotes || Boolean(task.priority);
+  const dueMeta = task.columnId !== 'habits' ? formatDueMeta(task.dueDate, task.checked) : null;
+  const hasMeta = showStreak || subtasksTotal > 0 || hasNotes || Boolean(task.priority) || Boolean(dueMeta);
 
   return (
     <div
@@ -78,15 +126,17 @@ export const SortableTask: React.FC<Props> = ({
         e.stopPropagation();
         setIsEditing(true);
       }}
-      className={`group relative bg-[#161618] border border-[#2A2A2A] hover:border-[#3A3A3A] rounded-xl p-3 transition-colors shadow-sm ${
-        isEditing ? 'border-[#00BCC5] cursor-text' : 'cursor-grab active:cursor-grabbing draggable-card touch-none select-none'
+      className={`group relative bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-xl p-3 transition-colors shadow-[0_1px_2px_rgba(31,29,26,0.04)] dark:shadow-sm ${
+        isEditing
+          ? 'border-[var(--accent)] cursor-text'
+          : 'cursor-grab active:cursor-grabbing draggable-card select-none'
       } ${isDragging && !isOverlay ? 'opacity-30 scale-[0.98]' : 'opacity-100'} ${
         isOverlay
-          ? 'shadow-2xl shadow-black/80 border-[#00BCC5]/50 scale-105 rotate-1 cursor-grabbing bg-[#1E1E22] ring-1 ring-[#00BCC5]/40'
+          ? 'shadow-2xl shadow-black/20 dark:shadow-black/80 border-[var(--accent)] scale-105 rotate-1 cursor-grabbing bg-[var(--bg-card)] ring-1 ring-[var(--accent-border)]'
           : ''
       }`}
     >
-      <div className="absolute left-1.5 top-3.5 text-[#555] opacity-40 group-hover:opacity-90 transition-opacity p-0.5">
+      <div className="absolute left-1.5 top-3.5 text-[var(--text-muted)] opacity-45 group-hover:opacity-90 transition-opacity p-0.5 touch-none">
         <GripVertical size={13} />
       </div>
 
@@ -98,11 +148,11 @@ export const SortableTask: React.FC<Props> = ({
             e.stopPropagation();
             onToggle(task.id);
           }}
-          className="mt-[2px] text-[#8A8F98] hover:text-[#00BCC5] transition-colors shrink-0 cursor-pointer"
+          className="mt-[2px] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors shrink-0 cursor-pointer"
           aria-label="Отметить задачу"
         >
           {task.checked ? (
-            <CheckCircle2 size={15} className="text-[#00BCC5]" />
+            <CheckCircle2 size={15} className="text-[var(--accent)]" />
           ) : (
             <Circle size={15} strokeWidth={2.3} />
           )}
@@ -127,12 +177,11 @@ export const SortableTask: React.FC<Props> = ({
                   setIsEditing(false);
                 }
               }}
-              className="w-full bg-transparent text-[13px] leading-snug font-medium text-[#F7F8F8] outline-none"
+              className="w-full bg-transparent text-[13px] leading-snug font-medium text-[var(--text-primary)] outline-none"
             />
           ) : (
             <p
               onPointerDown={(e) => {
-                // Allow click without interfering with long drag
                 if (e.detail === 2) e.stopPropagation();
               }}
               onClick={(e) => {
@@ -141,8 +190,8 @@ export const SortableTask: React.FC<Props> = ({
                 onSelect(task);
               }}
               className={`text-[13px] leading-snug font-medium tracking-tight mt-[1px] break-words ${
-                task.checked ? 'text-[#555] line-through' : 'text-[#DEDEDE]'
-              } ${onSelect ? 'cursor-pointer hover:text-white' : ''}`}
+                task.checked ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'
+              } ${onSelect ? 'cursor-pointer hover:text-[var(--accent)]' : ''}`}
             >
               {task.content}
             </p>
@@ -150,7 +199,13 @@ export const SortableTask: React.FC<Props> = ({
 
           {/* Clean unboxed metadata row */}
           {!isEditing && hasMeta && (
-            <div className="flex items-center flex-wrap gap-2.5 mt-1.5 text-[11px] text-[#7A7F88] tabular-nums">
+            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-1.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
+              {dueMeta && (
+                <span className={`inline-flex items-center gap-1 ${dueMeta.className}`}>
+                  <Calendar size={11} />
+                  <span>{dueMeta.label}</span>
+                </span>
+              )}
               {task.priority && PRIORITY_DOT[task.priority] && (
                 <span className="inline-flex items-center gap-1" title="Приоритет">
                   <span className={`w-1.5 h-1.5 rounded-full ${PRIORITY_DOT[task.priority]}`} />
@@ -164,7 +219,7 @@ export const SortableTask: React.FC<Props> = ({
                 </span>
               )}
               {showStreak && (
-                <span className="inline-flex items-center gap-1 text-amber-400/90 font-medium">
+                <span className="inline-flex items-center gap-1 text-[var(--warning)] font-medium">
                   <Flame size={11} />
                   <span>{task.streak} дн.</span>
                 </span>
@@ -197,7 +252,7 @@ export const SortableTask: React.FC<Props> = ({
                   e.stopPropagation();
                   setIsEditing(true);
                 }}
-                className="p-1 text-[#666] hover:text-[#F7F8F8] hover:bg-[#242428] rounded transition-colors cursor-pointer"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded transition-colors cursor-pointer"
                 title="Редактировать"
                 aria-label="Редактировать задачу"
               >
@@ -212,7 +267,7 @@ export const SortableTask: React.FC<Props> = ({
                   e.stopPropagation();
                   onDelete(task.id);
                 }}
-                className="p-1 text-[#666] hover:text-[#EA4335] hover:bg-[#EA4335]/10 rounded transition-colors cursor-pointer"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] rounded transition-colors cursor-pointer"
                 title="Удалить"
                 aria-label="Удалить задачу"
               >

@@ -124,22 +124,24 @@ export function Archive({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#000000]">
+    <div className="flex-1 min-h-0 flex flex-col moleskine-canvas">
       {/* Header */}
-      <header className="shrink-0 border-b border-[#222222] px-4 sm:px-6 md:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:pt-[calc(1.25rem+env(safe-area-inset-top))] sm:pb-5 bg-[#000000] z-10 sticky top-0 space-y-4">
+      <header className="shrink-0 border-b border-[var(--border-subtle)] px-4 sm:px-6 md:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:pt-[calc(1.25rem+env(safe-area-inset-top))] sm:pb-5 bg-[var(--bg-canvas)] z-10 sticky top-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#00BCC5]/10 border border-[#00BCC5]/30 flex items-center justify-center text-[#00BCC5]">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)]">
               <ArchiveIcon size={18} />
             </div>
             <div>
               <div className="flex items-baseline gap-2.5">
-                <h1 className="text-base font-semibold text-[#F7F8F8] tracking-tight">Архив задач</h1>
-                <span className="font-signature text-[21px] leading-none text-[#00BCC5]/85 hidden sm:inline">
+                <h1 className="text-base font-semibold text-[var(--text-primary)] tracking-tight">
+                  Архив задач
+                </h1>
+                <span className="font-signature text-[21px] leading-none text-[var(--accent)] hidden sm:inline">
                   история дней
                 </span>
               </div>
-              <p className="text-xs text-[#8A8F98] tabular-nums">
+              <p className="text-xs text-[var(--text-secondary)] tabular-nums">
                 {archivedTasks.length > 0
                   ? `Сохранено в истории: ${archivedTasks.length}`
                   : 'Выполненные задачи структурируются по дням'}
@@ -151,7 +153,7 @@ export function Archive({
             {completedOnBoardCount > 0 && (
               <button
                 onClick={onArchiveCompleted}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F7F8F8] bg-[#00BCC5] hover:bg-[#00A5AD] active:scale-95 rounded-lg transition-all shadow-md shadow-[#00BCC5]/20 cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:scale-95 rounded-lg transition-all shadow-sm cursor-pointer whitespace-nowrap"
               >
                 <CheckCircle2 size={14} />
                 <span>Архивировать выполненные ({completedOnBoardCount})</span>
@@ -161,20 +163,20 @@ export function Archive({
             {archivedTasks.length > 0 && (
               <>
                 {confirmClear ? (
-                  <div className="flex items-center gap-1.5 bg-red-950/40 border border-red-800/40 px-2.5 py-1 rounded-lg">
-                    <span className="text-[11px] text-red-300">Удалить всё?</span>
+                  <div className="flex items-center gap-1.5 bg-[var(--danger-soft)] border border-[var(--danger)]/35 px-2.5 py-1 rounded-lg">
+                    <span className="text-[11px] text-[var(--danger)] font-medium">Удалить всё?</span>
                     <button
                       onClick={() => {
                         onClearArchive();
                         setConfirmClear(false);
                       }}
-                      className="text-[11px] font-semibold text-red-400 hover:text-red-300 underline px-1 cursor-pointer"
+                      className="text-[11px] font-semibold text-[var(--danger)] underline px-1 cursor-pointer"
                     >
                       Да
                     </button>
                     <button
                       onClick={() => setConfirmClear(false)}
-                      className="text-[11px] text-[#8A8F98] hover:text-[#F7F8F8] px-1 cursor-pointer"
+                      className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1 cursor-pointer"
                     >
                       Отмена
                     </button>
@@ -182,7 +184,7 @@ export function Archive({
                 ) : (
                   <button
                     onClick={() => setConfirmClear(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#8A8F98] hover:text-[#EA4335] hover:bg-[#1A1A1E] border border-[#28282C] rounded-lg transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] border border-[var(--border-subtle)] rounded-lg transition-colors cursor-pointer"
                     title="Очистить весь архив"
                   >
                     <Trash2 size={14} />
@@ -198,26 +200,26 @@ export function Archive({
         {archivedTasks.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#666]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по архиву..."
-                className="w-full pl-9 pr-3 py-1.5 bg-[#121214] border border-[#262628] focus:border-[#00BCC5]/60 rounded-lg text-xs text-[#F7F8F8] placeholder-[#555] focus:outline-none transition-colors"
+                className="w-full pl-9 pr-3 py-1.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] focus:border-[var(--accent)] rounded-lg text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-colors"
               />
             </div>
 
             {/* Category filter tabs */}
-            <div className="flex items-center gap-1 bg-[#121214] p-1 rounded-lg border border-[#242426] overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1 bg-[var(--bg-well)] p-1 rounded-lg border border-[var(--border-subtle)] overflow-x-auto max-w-full">
               {categoryFilters.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-2.5 py-1 text-[11px] rounded-md transition-all whitespace-nowrap cursor-pointer ${
                     selectedCategory === cat.id
-                      ? 'bg-[#222226] text-[#F7F8F8] font-medium shadow-sm'
-                      : 'text-[#8A8F98] hover:text-[#D1D5DB]'
+                      ? 'bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {cat.label}
@@ -229,7 +231,7 @@ export function Archive({
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value as 'all' | 'today' | 'week' | 'month')}
-              className="bg-[#121214] border border-[#242426] text-[#D1D5DB] text-xs px-2.5 py-1.5 rounded-lg focus:outline-none focus:border-[#00BCC5]/60 cursor-pointer"
+              className="bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs px-2.5 py-1.5 rounded-lg focus:outline-none focus:border-[var(--accent)] cursor-pointer"
             >
               <option value="all">За все время</option>
               <option value="today">За сегодня</option>
@@ -244,17 +246,17 @@ export function Archive({
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 py-6 max-w-4xl w-full">
         {archivedTasks.length === 0 ? (
           <div className="h-[55vh] flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-[#121214] border border-[#222226] flex items-center justify-center text-[#444]">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)]">
               <ArchiveIcon size={28} />
             </div>
-            <h3 className="text-base font-medium text-[#D1D5DB]">Архив пока пуст</h3>
-            <p className="text-xs text-[#777] leading-relaxed">
+            <h3 className="text-base font-medium text-[var(--text-primary)]">Архив пока пуст</h3>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               Выполненные задачи на доске автоматически переносятся сюда при смене дня с сохранением даты и категории. Привычки остаются на доске и копят серию.
             </p>
             {completedOnBoardCount > 0 && (
               <button
                 onClick={onArchiveCompleted}
-                className="mt-2 flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#00BCC5] hover:bg-[#00A5AD] rounded-xl transition-all shadow-md shadow-[#00BCC5]/20 cursor-pointer"
+                className="mt-2 flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] rounded-xl transition-all shadow-sm cursor-pointer"
               >
                 <CheckCircle2 size={14} />
                 <span>Перенести выполненные с доски ({completedOnBoardCount})</span>
@@ -263,14 +265,14 @@ export function Archive({
           </div>
         ) : filteredTasks.length === 0 ? (
           <div className="py-16 text-center space-y-2">
-            <p className="text-sm text-[#8A8F98]">По вашему фильтру ничего не найдено</p>
+            <p className="text-sm text-[var(--text-secondary)]">По вашему фильтру ничего не найдено</p>
             <button
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('all');
                 setSelectedPeriod('all');
               }}
-              className="mt-2 text-xs text-[#00BCC5] hover:underline cursor-pointer"
+              className="mt-2 text-xs text-[var(--accent)] hover:underline cursor-pointer"
             >
               Сбросить фильтры
             </button>
@@ -281,13 +283,13 @@ export function Archive({
               <section key={dateLabel} className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
-                    <Calendar size={14} className="text-[#00BCC5]" />
-                    <h2 className="text-xs font-semibold text-[#D1D5DB] tracking-wide uppercase">
+                    <Calendar size={14} className="text-[var(--accent)]" />
+                    <h2 className="text-xs font-semibold text-[var(--text-primary)] tracking-wide uppercase">
                       {dateLabel}
                     </h2>
                   </div>
-                  <div className="h-[1px] flex-1 bg-[#1E1E22]" />
-                  <span className="text-[11px] text-[#666] tabular-nums">
+                  <div className="h-[1px] flex-1 bg-[var(--border-subtle)]" />
+                  <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                     {groupTasks.length}
                   </span>
                 </div>
@@ -302,17 +304,17 @@ export function Archive({
                     return (
                       <div
                         key={task.id}
-                        className="group bg-[#121214] border border-[#222226] hover:border-[#343438] rounded-xl p-3.5 transition-all flex items-center justify-between gap-4"
+                        className="group bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-xl p-3.5 transition-all flex items-center justify-between gap-4 shadow-[0_1px_2px_rgba(31,29,26,0.03)] dark:shadow-none"
                       >
                         <div className="flex items-start gap-3 min-w-0 flex-1">
-                          <div className="mt-0.5 text-emerald-500/80 shrink-0">
+                          <div className="mt-0.5 text-[var(--success)] shrink-0">
                             <CheckCircle2 size={15} />
                           </div>
                           <div className="space-y-1 min-w-0 flex-1">
-                            <p className="text-sm text-[#A1A1AA] group-hover:text-[#D1D5DB] transition-colors line-through decoration-[#444] break-words">
+                            <p className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors line-through decoration-[var(--border-strong)] break-words">
                               {task.content}
                             </p>
-                            <div className="flex items-center flex-wrap gap-2 text-[11px] text-[#666] tabular-nums">
+                            <div className="flex items-center flex-wrap gap-2 text-[11px] text-[var(--text-muted)] tabular-nums">
                               <span className={`inline-flex items-center gap-1.5 ${colMeta.textColor}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${colMeta.dotColor}`} />
                                 {colLabel}
@@ -333,7 +335,7 @@ export function Archive({
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => onRestore(task.id)}
-                            className="flex items-center gap-1.5 text-xs text-[#00BCC5] hover:text-[#56D8DE] bg-[#00BCC5]/10 hover:bg-[#00BCC5]/20 border border-[#00BCC5]/30 px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap"
+                            className="flex items-center gap-1.5 text-xs text-[var(--accent)] bg-[var(--accent-soft)] hover:opacity-90 border border-[var(--accent-border)] px-2.5 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap"
                             title={`Вернуть в «${colLabel}»`}
                           >
                             <RotateCcw size={13} />
@@ -342,7 +344,7 @@ export function Archive({
 
                           <button
                             onClick={() => onDeletePermanently(task.id)}
-                            className="p-1.5 text-[#555] hover:text-[#EA4335] hover:bg-[#EA4335]/10 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] rounded-lg transition-colors cursor-pointer"
                             title="Удалить навсегда"
                             aria-label="Удалить задачу навсегда"
                           >

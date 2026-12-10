@@ -85,11 +85,17 @@ service cloud.firestore {
         || (data.streak is number && data.streak >= 0 && data.streak <= 10000);
     }
 
+    function isOptionalTheme(data) {
+      return !('theme' in data)
+        || data.theme == null
+        || (data.theme is string && data.theme.size() <= 16 && data.theme in ['dark', 'paper']);
+    }
+
     function isValidTask(data, userId, taskId) {
       return data.keys().hasAll(['id', 'ownerId', 'columnId', 'content', 'checked', 'order', 'updatedAt'])
         && data.keys().hasOnly([
           'id', 'ownerId', 'columnId', 'originalColumnId', 'content', 'checked',
-          'order', 'notes', 'priority', 'subtasks', 'streak', 'lastCompletedDate',
+          'order', 'notes', 'priority', 'dueDate', 'subtasks', 'streak', 'lastCompletedDate',
           'habitHistory', 'completedAt', 'archivedAt', 'updatedAt'
         ])
         && isValidId(data.id)
@@ -102,6 +108,7 @@ service cloud.firestore {
         && data.order is number
         && isOptionalString(data, 'notes', 5000)
         && isOptionalPriority(data)
+        && isOptionalString(data, 'dueDate', 20)
         && isOptionalSubtasks(data)
         && isOptionalStreak(data)
         && isOptionalString(data, 'lastCompletedDate', 20)
@@ -131,10 +138,11 @@ service cloud.firestore {
 
     function isValidPreferences(data, userId) {
       return data.keys().hasAll(['ownerId', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'lastRolloverDate', 'columnTitles', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'lastRolloverDate', 'columnTitles', 'theme', 'updatedAt'])
         && data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId == userId
         && isOptionalString(data, 'lastRolloverDate', 20)
         && isValidColumnTitles(data)
+        && isOptionalTheme(data)
         && data.updatedAt == request.time;
     }
 
@@ -155,7 +163,7 @@ service cloud.firestore {
           && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'ownerId', 'columnId', 'originalColumnId', 'content', 'checked',
-            'order', 'notes', 'priority', 'subtasks', 'streak', 'lastCompletedDate',
+            'order', 'notes', 'priority', 'dueDate', 'subtasks', 'streak', 'lastCompletedDate',
             'habitHistory', 'completedAt', 'archivedAt', 'updatedAt'
           ]);
         allow delete: if isVerifiedOwner(userId) && isValidId(taskId);
@@ -174,7 +182,7 @@ service cloud.firestore {
           && isValidPreferences(incoming(), userId)
           && incoming().ownerId == existing().ownerId
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'lastRolloverDate', 'columnTitles', 'updatedAt'
+            'lastRolloverDate', 'columnTitles', 'theme', 'updatedAt'
           ]);
         allow delete: if isVerifiedOwner(userId) && isValidId(settingId) && settingId == 'sync_probe';
       }

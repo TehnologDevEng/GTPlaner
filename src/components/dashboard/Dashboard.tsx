@@ -110,34 +110,37 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
   const totalPomoSeconds = POMODORO_DURATIONS[pomoMode].seconds;
   const pomoProgress = Math.round(((totalPomoSeconds - secondsLeft) / totalPomoSeconds) * 100);
 
+  const cardClass =
+    'bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(31,29,26,0.04)] dark:shadow-none';
+
   return (
-    <div className="flex-1 min-h-0 w-full bg-[#000000] overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="flex-1 min-h-0 w-full moleskine-canvas overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
       <div className="md:min-h-full w-full md:flex md:flex-col px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-10 sm:px-8 sm:pt-[calc(2.5rem+env(safe-area-inset-top))] sm:pb-12 lg:px-12">
         <div className="w-full max-w-[1040px] mx-auto md:my-auto space-y-5 sm:space-y-7">
           {/* Centered editorial header */}
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-              <h1 className="font-signature text-[42px] sm:text-[52px] leading-none text-[#F7F8F8] tracking-wide font-normal text-balance">
+              <h1 className="font-signature text-[42px] sm:text-[52px] leading-none text-[var(--text-primary)] tracking-wide font-normal text-balance">
                 {greeting}
               </h1>
-              <span className="text-[13px] text-[#7A7F88] font-normal">
+              <span className="text-[13px] text-[var(--text-secondary)] font-normal">
                 {formattedDate}
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 text-xs text-[#7A7F88] tabular-nums">
+            <div className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)] tabular-nums">
               <span>
                 Выполнено{' '}
-                <strong className="text-[#D1D5DB] font-medium">
+                <strong className="text-[var(--text-primary)] font-medium">
                   {completedTasks}/{totalTasks}
                 </strong>
               </span>
               {completedSessions > 0 && (
                 <>
-                  <span aria-hidden="true" className="text-[#3A3A40]">·</span>
+                  <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
                   <span>
                     Фокус-сессий:{' '}
-                    <strong className="text-[#00BCC5] font-medium">{completedSessions}</strong>
+                    <strong className="text-[var(--accent)] font-medium">{completedSessions}</strong>
                   </span>
                 </>
               )}
@@ -147,18 +150,18 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
           {/* Row 1: Clock / Pomodoro + Productivity */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
             {/* Clock & Pomodoro Card */}
-            <section className="lg:col-span-7 bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[248px]">
+            <section className={`lg:col-span-7 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-[13px] font-medium text-[#8A8F98]">
+                <h2 className="text-[13px] font-medium text-[var(--text-secondary)]">
                   {clockTab === 'clock' ? 'Текущее время' : 'Таймер фокуса'}
                 </h2>
-                <div className="flex bg-[#0B0B0D] rounded-lg p-0.5 border border-[#222226]">
+                <div className="flex bg-[var(--bg-well)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
                   <button
                     onClick={() => setClockTab('clock')}
                     className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       clockTab === 'clock'
-                        ? 'bg-[#1E1E22] text-[#F7F8F8] font-medium'
-                        : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                        ? 'bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[0_1px_2px_rgba(31,29,26,0.06)] dark:shadow-none'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Clock size={11} />
@@ -168,8 +171,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                     onClick={() => setClockTab('pomodoro')}
                     className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       clockTab === 'pomodoro'
-                        ? 'bg-[#1E1E22] text-[#00BCC5] font-medium'
-                        : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                        ? 'bg-[var(--bg-card)] text-[var(--accent)] font-medium shadow-[0_1px_2px_rgba(31,29,26,0.06)] dark:shadow-none'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Timer size={11} />
@@ -184,15 +187,15 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                 </div>
               ) : (
                 <div className="flex flex-col justify-between flex-1 gap-4">
-                  <div className="flex items-center gap-1.5 bg-[#0B0B0D] p-1 rounded-lg border border-[#1E1E22]">
+                  <div className="flex items-center gap-1.5 bg-[var(--bg-well)] p-1 rounded-lg border border-[var(--border-subtle)]">
                     {(['focus', 'shortBreak', 'longBreak'] as PomodoroMode[]).map((m) => (
                       <button
                         key={m}
                         onClick={() => setPomoMode(m)}
                         className={`flex-1 py-1.5 text-[11px] rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                           pomoMode === m
-                            ? 'bg-[#1E1E24] text-[#00BCC5] font-medium'
-                            : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                            ? 'bg-[var(--bg-card)] text-[var(--accent)] font-medium shadow-[0_1px_2px_rgba(31,29,26,0.05)] dark:shadow-none'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {POMODORO_DURATIONS[m].label}
@@ -201,18 +204,18 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                   </div>
 
                   <div className="text-center py-1">
-                    <div className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-[#00BCC5]">
+                    <div className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-[var(--accent)]">
                       {pomoMins}:{pomoSecs}
                     </div>
                     {focusedTask && (
-                      <div className="mt-2.5 inline-flex items-center gap-2 max-w-full text-xs text-[#C7CBD1]">
-                        <Target size={12} className="text-[#00BCC5] shrink-0" />
+                      <div className="mt-2.5 inline-flex items-center gap-2 max-w-full text-xs text-[var(--text-primary)]">
+                        <Target size={12} className="text-[var(--accent)] shrink-0" />
                         <span className="truncate max-w-[260px] sm:max-w-[340px]">
                           {focusedTask.content}
                         </span>
                         <button
                           onClick={clearFocusedTask}
-                          className="text-[#666] hover:text-[#F7F8F8] shrink-0 cursor-pointer"
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0 cursor-pointer"
                           aria-label="Снять фокус с задачи"
                         >
                           <X size={12} />
@@ -222,23 +225,23 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                   </div>
 
                   <div className="space-y-3">
-                    <div className="w-full h-1 bg-[#1E1E22] rounded-full overflow-hidden">
+                    <div className="w-full h-1 bg-[var(--bg-well)] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#00BCC5] transition-all duration-500"
+                        className="h-full bg-[var(--accent)] transition-all duration-500"
                         style={{ width: `${pomoProgress}%` }}
                       />
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={toggleRunning}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-4 text-xs font-medium bg-[#00BCC5] hover:bg-[#00A5AD] text-white rounded-lg transition-colors cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-4 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg transition-colors cursor-pointer"
                       >
                         {isRunning ? <Pause size={13} /> : <Play size={13} />}
                         <span>{isRunning ? 'Пауза' : 'Старт'}</span>
                       </button>
                       <button
                         onClick={resetTimer}
-                        className="p-2 text-[#8A8F98] hover:text-[#F7F8F8] bg-[#1B1B1F] hover:bg-[#24242A] rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-well)] border border-[var(--border-subtle)] rounded-lg transition-colors cursor-pointer"
                         title="Сбросить таймер"
                         aria-label="Сбросить таймер"
                       >
@@ -251,49 +254,49 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
             </section>
 
             {/* Productivity Card */}
-            <section className="lg:col-span-5 bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[248px]">
+            <section className={`lg:col-span-5 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div>
-                <h2 className="text-[13px] font-medium text-[#8A8F98] flex items-center gap-2">
-                  <Zap size={14} className="text-[#00BCC5]" />
+                <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
+                  <Zap size={14} className="text-[var(--accent)]" />
                   <span>Продуктивность</span>
                 </h2>
 
                 <div className="flex items-baseline gap-3 mt-5">
-                  <span className="text-5xl sm:text-[54px] font-semibold text-[#F7F8F8] tracking-tight tabular-nums leading-none">
+                  <span className="text-5xl sm:text-[54px] font-semibold text-[var(--text-primary)] tracking-tight tabular-nums leading-none">
                     {progress}%
                   </span>
-                  <span className="text-sm text-[#7A7F88]">выполнено сегодня</span>
+                  <span className="text-sm text-[var(--text-secondary)]">выполнено сегодня</span>
                 </div>
 
-                <div className="w-full bg-[#1E1E22] h-2 rounded-full mt-5 overflow-hidden">
+                <div className="w-full bg-[var(--bg-well)] h-2 rounded-full mt-5 overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-[#C84638] via-[#D07638] to-[#00BCC5]"
+                    className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-[#C84638] via-[#D07638] to-[var(--accent)]"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 pt-5 mt-5 border-t border-[#1E1E22] tabular-nums">
+              <div className="grid grid-cols-3 gap-3 pt-5 mt-5 border-t border-[var(--border-subtle)] tabular-nums">
                 <div>
-                  <p className="text-[11px] text-[#6E727A]">Задачи</p>
-                  <p className="text-base font-semibold text-[#F7F8F8] mt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)]">Задачи</p>
+                  <p className="text-base font-semibold text-[var(--text-primary)] mt-0.5">
                     {completedTasks}
-                    <span className="text-[#5C6068] font-normal">/{totalTasks}</span>
+                    <span className="text-[var(--text-muted)] font-normal">/{totalTasks}</span>
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#6E727A] flex items-center gap-1">
-                    <Flame size={11} className="text-amber-400/90" />
+                  <p className="text-[11px] text-[var(--text-muted)] flex items-center gap-1">
+                    <Flame size={11} className="text-[var(--warning)]" />
                     <span>Привычки</span>
                   </p>
-                  <p className="text-base font-semibold text-[#F7F8F8] mt-0.5">
+                  <p className="text-base font-semibold text-[var(--text-primary)] mt-0.5">
                     {habitsDoneCount}
-                    <span className="text-[#5C6068] font-normal">/{activeHabits.length}</span>
+                    <span className="text-[var(--text-muted)] font-normal">/{activeHabits.length}</span>
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#6E727A]">Фокус</p>
-                  <p className="text-base font-semibold text-[#00BCC5] mt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)]">Фокус</p>
+                  <p className="text-base font-semibold text-[var(--accent)] mt-0.5">
                     {completedSessions}
                   </p>
                 </div>
@@ -302,43 +305,43 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
           </div>
 
           {/* Row 2: Main Focus List (Clean hairline-divided rows, no nested boxes) */}
-          <section className="bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6">
+          <section className={cardClass}>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="text-[13px] font-medium text-[#8A8F98] flex items-center gap-2">
-                <Target size={14} className="text-[#00BCC5]" />
+              <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
+                <Target size={14} className="text-[var(--accent)]" />
                 <span>Главный фокус</span>
               </h2>
               {focusTasks.length > 0 && (
-                <span className="text-xs text-[#6E727A] tabular-nums">
+                <span className="text-xs text-[var(--text-muted)] tabular-nums">
                   {focusTasks.filter((t) => t.checked).length} из {focusTasks.length}
                 </span>
               )}
             </div>
 
             {focusTasks.length === 0 ? (
-              <div className="py-4 flex items-center gap-3 text-[#6E727A]">
-                <CheckCircle2 size={18} className="text-[#00BCC5] shrink-0" />
+              <div className="py-4 flex items-center gap-3 text-[var(--text-secondary)]">
+                <CheckCircle2 size={18} className="text-[var(--accent)] shrink-0" />
                 <p className="text-sm">
                   Задач в «Главном фокусе» пока нет — добавьте их на доске «Сегодня».
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-[#1D1D21]">
+              <div className="divide-y divide-[var(--border-subtle)]">
                 {focusTasks.map((task) => {
                   const isFocusedNow = focusedTask?.id === task.id && isRunning;
                   return (
                     <div
                       key={task.id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 -mx-2 px-2 rounded-xl hover:bg-[#18181C] transition-colors"
+                      className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1 -mx-2 px-2 rounded-xl hover:bg-[var(--bg-card-hover)] transition-colors"
                     >
                       <div className="flex items-start gap-3 min-w-0 flex-1">
                         <button
                           onClick={() => onToggleTask(task.id)}
-                          className="mt-0.5 text-[#8A8F98] hover:text-[#00BCC5] transition-colors shrink-0 cursor-pointer"
+                          className="mt-0.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors shrink-0 cursor-pointer"
                           aria-label="Отметить задачу"
                         >
                           {task.checked ? (
-                            <CheckCircle2 size={18} className="text-[#00BCC5]" />
+                            <CheckCircle2 size={18} className="text-[var(--accent)]" />
                           ) : (
                             <Circle size={18} strokeWidth={2} />
                           )}
@@ -346,7 +349,9 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                         <button
                           onClick={() => onSelectTask(task)}
                           className={`text-left text-[14px] font-medium tracking-tight leading-snug break-words cursor-pointer ${
-                            task.checked ? 'text-[#555] line-through' : 'text-[#F0F1F3] hover:text-white'
+                            task.checked
+                              ? 'text-[var(--text-muted)] line-through'
+                              : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
                           }`}
                         >
                           {task.content}
@@ -361,8 +366,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                           }}
                           className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                             isFocusedNow
-                              ? 'bg-[#00BCC5] text-white'
-                              : 'bg-[#1B1B20] hover:bg-[#25252C] text-[#00BCC5] border border-[#282830]'
+                              ? 'bg-[var(--accent)] text-white'
+                              : 'bg-[var(--bg-elevated)] hover:bg-[var(--bg-well)] text-[var(--accent)] border border-[var(--border-subtle)]'
                           }`}
                         >
                           <Timer size={12} />
@@ -382,19 +387,19 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
           {/* Row 4: Lo-Fi Focus Player + Editorial Quote */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
             {/* Persistent Lo-Fi Player Card */}
-            <section className="bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[224px]">
+            <section className={`${cardClass} flex flex-col justify-between min-h-[224px]`}>
               <div className="flex items-center justify-between gap-3 mb-5">
-                <h2 className="text-[13px] font-medium text-[#8A8F98] flex items-center gap-2">
-                  <Headphones size={14} className="text-[#00BCC5]" />
+                <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
+                  <Headphones size={14} className="text-[var(--accent)]" />
                   <span>Lo-Fi Фокус</span>
                 </h2>
-                <div className="flex bg-[#0B0B0D] rounded-lg p-0.5 border border-[#222226]">
+                <div className="flex bg-[var(--bg-well)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
                   <button
                     onClick={() => setPlayerMode('radio')}
                     className={`text-[11px] px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                       playerMode === 'radio'
-                        ? 'bg-[#1E1E22] text-[#F7F8F8] font-medium'
-                        : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                        ? 'bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[0_1px_2px_rgba(31,29,26,0.05)] dark:shadow-none'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     Радио
@@ -403,8 +408,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                     onClick={() => setPlayerMode('soundcloud')}
                     className={`text-[11px] px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                       playerMode === 'soundcloud'
-                        ? 'bg-[#1E1E22] text-[#F7F8F8] font-medium'
-                        : 'text-[#8A8F98] hover:text-[#F7F8F8]'
+                        ? 'bg-[var(--bg-card)] text-[var(--text-primary)] font-medium shadow-[0_1px_2px_rgba(31,29,26,0.05)] dark:shadow-none'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     SoundCloud
@@ -417,7 +422,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                   <div className="flex items-center gap-3.5 min-w-0">
                     <button
                       onClick={togglePlay}
-                      className="w-11 h-11 rounded-full bg-[#00BCC5] hover:bg-[#00A5AD] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-lg shadow-[#00BCC5]/20 cursor-pointer"
+                      className="w-11 h-11 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-md cursor-pointer"
                       aria-label={isPlaying ? 'Пауза' : 'Играть радио'}
                     >
                       {isLoading ? (
@@ -429,10 +434,10 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                       )}
                     </button>
                     <div className="min-w-0">
-                      <h3 className="text-[#F7F8F8] font-medium text-sm truncate">
+                      <h3 className="text-[var(--text-primary)] font-medium text-sm truncate">
                         {station.name}
                       </h3>
-                      <p className="text-[#7A7F88] text-xs truncate mt-0.5">
+                      <p className="text-[var(--text-secondary)] text-xs truncate mt-0.5">
                         {isPlaying ? 'Играет в фоне на всех вкладках' : station.subtitle}
                       </p>
                     </div>
@@ -446,8 +451,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                         onClick={() => selectStation(s.id)}
                         className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] border transition-colors cursor-pointer truncate ${
                           station.id === s.id
-                            ? 'bg-[#182224] border-[#00BCC5]/40 text-[#00BCC5] font-medium'
-                            : 'bg-[#0E0E10] border-[#222226] text-[#8A8F98] hover:text-[#F7F8F8]'
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-medium'
+                            : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {s.name}
@@ -456,8 +461,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                   </div>
 
                   {/* Volume control */}
-                  <div className="flex items-center gap-2.5 pt-3 border-t border-[#1E1E22]">
-                    <Volume2 size={14} className="text-[#7A7F88] shrink-0" />
+                  <div className="flex items-center gap-2.5 pt-3 border-t border-[var(--border-subtle)]">
+                    <Volume2 size={14} className="text-[var(--text-muted)] shrink-0" />
                     <input
                       type="range"
                       min={0}
@@ -465,27 +470,27 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                       step={0.05}
                       value={volume}
                       onChange={(e) => setVolume(parseFloat(e.target.value))}
-                      className="flex-1 accent-[#00BCC5] h-1 bg-[#242429] rounded-lg cursor-pointer"
+                      className="flex-1 accent-[var(--accent)] h-1 bg-[var(--bg-well)] rounded-lg cursor-pointer"
                       aria-label="Громкость радио"
                     />
-                    <span className="text-[11px] font-mono tabular-nums text-[#7A7F88] w-8 text-right">
+                    <span className="text-[11px] font-mono tabular-nums text-[var(--text-secondary)] w-8 text-right">
                       {Math.round(volume * 100)}%
                     </span>
                   </div>
 
                   {audioError && (
-                    <p className="text-[11px] text-amber-400">{audioError}</p>
+                    <p className="text-[11px] text-[var(--warning)]">{audioError}</p>
                   )}
                 </div>
               ) : (
-                <div className="flex-1 rounded-xl overflow-hidden bg-[#0B0B0D] border border-[#1E1E22] flex">
+                <div className="flex-1 rounded-xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex">
                   <iframe
                     width="100%"
                     height="100%"
                     scrolling="no"
                     frameBorder="no"
                     allow="autoplay"
-                    src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chillhopdotcom&color=%2300BCC5&auto_play=false&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=true&visual=true"
+                    src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chillhopdotcom&color=%23007F87&auto_play=false&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=true&visual=true"
                     className="flex-1 min-h-[164px]"
                     title="SoundCloud Chillhop Player"
                   />
@@ -494,19 +499,19 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
             </section>
 
             {/* Quote Card */}
-            <section className="bg-[#121214] border border-[#222226] rounded-2xl p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between min-h-[224px]">
+            <section className={`${cardClass} relative overflow-hidden flex flex-col justify-between min-h-[224px]`}>
               <Quote
                 size={104}
-                className="absolute -top-3 -right-3 text-[#1D1D21] opacity-55 rotate-12 pointer-events-none"
+                className="absolute -top-3 -right-3 text-[var(--border-subtle)] dark:text-[#1D1D21] opacity-70 dark:opacity-55 rotate-12 pointer-events-none"
                 aria-hidden="true"
               />
-              <h2 className="text-[13px] font-medium text-[#8A8F98] relative z-10">
+              <h2 className="text-[13px] font-medium text-[var(--text-secondary)] relative z-10">
                 Цитата дня
               </h2>
-              <blockquote className="text-[17px] sm:text-[19px] font-medium text-[#E4E6E8] leading-relaxed relative z-10 my-4 text-balance">
+              <blockquote className="text-[17px] sm:text-[19px] font-medium text-[var(--text-primary)] leading-relaxed relative z-10 my-4 text-balance">
                 «{quote.text}»
               </blockquote>
-              <p className="font-signature text-[28px] leading-none text-[#00BCC5]/90 relative z-10 text-right pr-1">
+              <p className="font-signature text-[28px] leading-none text-[var(--accent)] relative z-10 text-right pr-1">
                 — {quote.author}
               </p>
             </section>

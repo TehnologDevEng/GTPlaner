@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BoardColumnId, CustomColumnTitles, Subtask, SyncStatus, Task, TaskPriority } from '@/types';
+import { AppTheme, BoardColumnId, CustomColumnTitles, Subtask, SyncStatus, Task, TaskPriority } from '@/types';
 import { format, subDays } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   db,
   collection,
@@ -101,6 +102,7 @@ function buildFirestoreTaskPayload(userId: string, task: Task, orderOverride?: n
     habitHistory: sanitizeHabitHistory(task.habitHistory),
     completedAt: task.completedAt ? String(task.completedAt).slice(0, 64) : null,
     archivedAt: task.archivedAt ? String(task.archivedAt).slice(0, 64) : null,
+    dueDate: task.dueDate ? String(task.dueDate).slice(0, 20) : null,
     updatedAt: serverTimestamp(),
   };
 }
@@ -206,6 +208,7 @@ function getStoredColumnTitles(): CustomColumnTitles {
 
 export function useTasks(options?: { onAutoArchive?: (count: number) => void }) {
   const { user, loading: authLoading } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [tasks, setTasksState] = useState<Task[]>(getStoredTasks);
   const [customColumnTitles, setCustomColumnTitles] = useState<CustomColumnTitles>(getStoredColumnTitles);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
@@ -220,6 +223,9 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
 
   const customTitlesRef = useRef<CustomColumnTitles>(customColumnTitles);
   customTitlesRef.current = customColumnTitles;
+
+  const themeRef = useRef<AppTheme>(theme);
+  themeRef.current = theme;
 
   const onAutoArchiveRef = useRef(options?.onAutoArchive);
   onAutoArchiveRef.current = options?.onAutoArchive;
@@ -320,13 +326,14 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
     []
   );
 
-  // Save workspace preferences (rollover date & custom column titles)
+  // Save workspace preferences (rollover date, custom column titles & theme)
   const savePreferences = useCallback(
-    async (userId: string, patch: { lastRolloverDate?: string; columnTitles?: CustomColumnTitles }) => {
+    async (userId: string, patch: { lastRolloverDate?: string; columnTitles?: CustomColumnTitles; theme?: AppTheme }) => {
       const path = `users/${userId}/settings/preferences`;
       try {
         const prefRef = doc(db, 'users', userId, 'settings', 'preferences');
         const nextTitles = patch.columnTitles ?? customTitlesRef.current;
+        const nextTheme = patch.theme ?? themeRef.current;
         const cleanTitles: Record<string, string> = {};
         (['focus', 'tasks', 'calls', 'habits', 'personal'] as BoardColumnId[]).forEach((k) => {
           const val = nextTitles[k]?.trim();
@@ -337,6 +344,7 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
           ownerId: userId,
           lastRolloverDate: patch.lastRolloverDate ?? todayStr(),
           columnTitles: Object.keys(cleanTitles).length > 0 ? cleanTitles : null,
+          theme: nextTheme,
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
@@ -444,6 +452,7 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
             updatedAt: updatedAtMs,
             completedAt: data.completedAt || undefined,
             archivedAt: data.archivedAt || undefined,
+            dueDate: data.dueDate || undefined,
           });
         });
 
@@ -481,6 +490,14 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
           customTitlesRef.current = nextTitles;
           localStorage.setItem(COLUMN_TITLES_KEY, JSON.stringify(nextTitles));
         }
+        if (
+          (data.theme === 'dark' || data.theme === 'paper') &&
+          !docSnap.metadata.hasPendingWrites &&
+          data.theme !== themeRef.current
+        ) {
+          themeRef.current = data.theme;
+          setTheme(data.theme);
+        }
       },
       (error) => {
         handleFirestoreError(error, OperationType.GET, prefPath);
@@ -491,7 +508,7 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
       unsubTasks();
       unsubPrefs();
     };
-  }, [user, authLoading, commitTasksChunked, persistLocal, savePreferences]);
+  }, [user, authLoading, commitTasksChunked, persistLocal, savePreferences, setTheme]);
 
   // 2. Daily rollover effect: archives completed tasks from earlier days & resets habits
   // Runs outside onSnapshot once data is ready, and re-runs whenever the date changes.
@@ -854,6 +871,17 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
     [user, savePreferences]
   );
 
+  const changeTheme = useCallback(
+    (nextTheme: AppTheme) => {
+      setTheme(nextTheme);
+      themeRef.current = nextTheme;
+      if (user) {
+        savePreferences(user.uid, { theme: nextTheme });
+      }
+    },
+    [user, setTheme, savePreferences]
+  );
+
   const forceSyncNow = useCallback(async () => {
     if (!user) return;
     const indexed = tasksRef.current.map((t, i) => ({ ...t, order: i }));
@@ -861,6 +889,7 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
     await savePreferences(user.uid, {
       lastRolloverDate: todayStr(),
       columnTitles: customTitlesRef.current,
+      theme: themeRef.current,
     });
   }, [user, commitTasksChunked, savePreferences]);
 
@@ -871,6 +900,7 @@ export function useTasks(options?: { onAutoArchive?: (count: number) => void }) 
     commitOrderChange,
     customColumnTitles,
     renameColumn,
+    changeTheme,
     syncStatus,
     lastSyncError,
     lastSyncedAt,

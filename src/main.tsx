@@ -5,6 +5,7 @@ import './index.css';
 import { AuthProvider } from './context/AuthContext';
 import { AudioProvider } from './context/AudioContext';
 import { PomodoroProvider } from './context/PomodoroContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Register PWA service worker in production; unregister stale SW in dev
@@ -28,13 +29,15 @@ if ('serviceWorker' in navigator) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <AuthProvider>
-        <AudioProvider>
-          <PomodoroProvider>
-            <App />
-          </PomodoroProvider>
-        </AudioProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <AudioProvider>
+            <PomodoroProvider>
+              <App />
+            </PomodoroProvider>
+          </AudioProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   </StrictMode>
 );

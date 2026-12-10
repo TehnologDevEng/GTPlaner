@@ -1,15 +1,63 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'Inter', sans-serif;
   --font-signature: 'Marck Script', cursive;
-  --color-background: #000000;
-  --color-surface: #0E0E0F;
-  --color-surface-hover: #1A1A1C;
-  --color-border: #222222;
-  --color-text-primary: #F7F8F8;
-  --color-text-secondary: #8A8F98;
-  --color-accent: #5E6AD2;
+}
+
+/* Warm Moleskine Ivory Paper Theme (Default Light Mode) */
+:root {
+  --bg-canvas: #F4EFE6;
+  --bg-sidebar: #EAE3D5;
+  --bg-card: #FAF7F0;
+  --bg-card-hover: #F2ECE0;
+  --bg-elevated: #EFE9DC;
+  --bg-well: #E6DFD0;
+  --border-subtle: #DFD7C7;
+  --border-strong: #C9BFA9;
+  --text-primary: #1F1D1A;
+  --text-secondary: #5E5A52;
+  --text-muted: #888276;
+  --accent: #007F87;
+  --accent-hover: #006B72;
+  --accent-soft: rgba(0, 127, 135, 0.11);
+  --accent-border: rgba(0, 127, 135, 0.34);
+  --danger: #B84233;
+  --danger-soft: rgba(184, 66, 51, 0.10);
+  --success: #1E7A4C;
+  --warning: #B46916;
+  --scrollbar-thumb: #CEC5B4;
+  --scrollbar-thumb-hover: #B2A792;
+  --paper-dot: rgba(31, 29, 26, 0.065);
+  color-scheme: light;
+}
+
+/* Signature Obsidian Dark Theme */
+.dark {
+  --bg-canvas: #000000;
+  --bg-sidebar: #0E0E0F;
+  --bg-card: #121214;
+  --bg-card-hover: #1A1A1E;
+  --bg-elevated: #161618;
+  --bg-well: #1E1E22;
+  --border-subtle: #222226;
+  --border-strong: #34343B;
+  --text-primary: #F7F8F8;
+  --text-secondary: #8A8F98;
+  --text-muted: #666B74;
+  --accent: #00BCC5;
+  --accent-hover: #00A5AD;
+  --accent-soft: rgba(0, 188, 197, 0.13);
+  --accent-border: rgba(0, 188, 197, 0.38);
+  --danger: #EA4335;
+  --danger-soft: rgba(234, 67, 53, 0.12);
+  --success: #34D399;
+  --warning: #F59E0B;
+  --scrollbar-thumb: #333333;
+  --scrollbar-thumb-hover: #555555;
+  --paper-dot: transparent;
+  color-scheme: dark;
 }
 
 html,
@@ -18,24 +66,29 @@ body,
   height: 100vh;
   height: 100dvh;
   width: 100%;
-  background-color: var(--color-background);
+  background-color: var(--bg-canvas);
 }
 
 body {
-  color: var(--color-text-primary);
-  /* iPad Pro / iPhone: prevent bounce scroll on the body */
+  color: var(--text-primary);
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 
-.draggable-card {
-  touch-action: none !important;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
+/* Subtle Moleskine dotted-notebook texture visible only in Paper theme */
+.moleskine-canvas {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Hide scrollbars for a cleaner look */
+.draggable-card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Clean custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -44,9 +97,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: var(--scrollbar-thumb);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--scrollbar-thumb-hover);
 }

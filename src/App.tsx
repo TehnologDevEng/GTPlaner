@@ -10,6 +10,7 @@ import { TaskDetailDrawer } from './components/task/TaskDetailDrawer';
 import { Toast, ToastItem } from './components/common/Toast';
 import { useTasks } from './hooks/useTasks';
 import { usePomodoro } from './context/PomodoroContext';
+import { useTheme } from './context/ThemeContext';
 import { Task } from './types';
 import {
   DndContext,
@@ -49,6 +50,7 @@ export default function App() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { startFocusOnTask } = usePomodoro();
+  const { theme } = useTheme();
 
   const showToast = (item: Omit<ToastItem, 'id'>) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -64,6 +66,7 @@ export default function App() {
     commitOrderChange,
     customColumnTitles,
     renameColumn,
+    changeTheme,
     syncStatus,
     lastSyncError,
     lastSyncedAt,
@@ -265,7 +268,7 @@ export default function App() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex flex-col md:flex-row h-dvh w-full bg-[#000000] text-[#F7F8F8] overflow-hidden selection:bg-[#00BCC5]/30 relative font-sans">
+      <div className="flex flex-col md:flex-row h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden selection:bg-[var(--accent-soft)] relative font-sans">
         <Sidebar
           currentView={view}
           setView={setView}
@@ -276,6 +279,8 @@ export default function App() {
           syncStatus={syncStatus}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={handleToggleSidebarCollapse}
+          theme={theme}
+          onToggleTheme={() => changeTheme(theme === 'dark' ? 'paper' : 'dark')}
         />
 
         <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden relative">
@@ -289,6 +294,7 @@ export default function App() {
               onDeleteTask={handleDeleteWithUndo}
               onSelectTask={handleSelectTask}
               onRenameColumn={renameColumn}
+              onOpenCommandMenu={() => setIsCommandMenuOpen(true)}
             />
           )}
           {view === 'dashboard' && (
@@ -360,6 +366,9 @@ export default function App() {
           lastSyncError={lastSyncError}
           lastSyncedAt={lastSyncedAt}
           tasks={tasks}
+          customColumnTitles={customColumnTitles}
+          theme={theme}
+          onChangeTheme={changeTheme}
           onArchiveCompleted={handleArchiveCompletedWithToast}
           onClearArchive={clearArchive}
           onForceSync={forceSyncNow}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="ru" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,7 +7,7 @@
     <meta name="description" content="Минималистичный ежедневник и планер задач с облачной синхронизацией в реальном времени между устройствами" />
     <meta property="og:title" content="MYPLANER" />
     <meta property="og:description" content="Минималистичный ежедневник и планер задач с облачной синхронизацией в реальном времени между устройствами" />
-    <meta name="theme-color" content="#0E0E10" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="MYPLANER" />
@@ -22,8 +22,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('myplaner_theme');
+          var isPaper = saved === 'paper';
+          document.documentElement.classList.toggle('dark', !isPaper);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isPaper ? '#F4EFE6' : '#000000');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-black text-[#F7F8F8] antialiased selection:bg-indigo-500/30 overflow-hidden">
+  <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-soft)] overflow-hidden">
     <div id="root" class="h-dvh w-full flex"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

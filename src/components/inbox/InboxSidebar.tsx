@@ -56,20 +56,20 @@ export const InboxSidebar: React.FC<Props> = ({
         onClick={onClose}
       />
       <div
-        className={`fixed inset-y-0 right-0 h-dvh w-full sm:w-80 bg-[#0E0E0F] sm:border-l border-[#222222] z-50 flex flex-col ${
+        className={`fixed inset-y-0 right-0 h-dvh w-full sm:w-80 bg-[var(--bg-sidebar)] sm:border-l border-[var(--border-subtle)] z-50 flex flex-col ${
           isDragging ? 'pointer-events-none' : ''
         }`}
       >
-        <div className="shrink-0 border-b border-[#222222] bg-[#0E0E0F] pt-[calc(env(safe-area-inset-top)+0.35rem)] sm:pt-0">
+        <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] pt-[calc(env(safe-area-inset-top)+0.35rem)] sm:pt-0">
           <div className="h-[56px] flex items-center justify-between px-4 sm:px-5">
-            <div className="flex items-center gap-2.5 text-[#F7F8F8]">
-              <Inbox size={17} className="text-[#00BCC5]" />
+            <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
+              <Inbox size={17} className="text-[var(--accent)]" />
               <span className="font-medium tracking-tight text-sm">Инбокс</span>
-              <span className="text-xs text-[#8A8F98] tabular-nums">{tasks.length}</span>
+              <span className="text-xs text-[var(--text-secondary)] tabular-nums">{tasks.length}</span>
             </div>
             <button
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 sm:px-2 text-xs font-medium text-[#F7F8F8] sm:text-[#8A8F98] hover:text-[#F7F8F8] bg-[#1C1C22] sm:bg-transparent hover:bg-[#24242C] border border-[#303038] sm:border-transparent rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 sm:px-2 text-xs font-medium text-[var(--text-primary)] sm:text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-card)] sm:bg-transparent hover:bg-[var(--bg-card-hover)] border border-[var(--border-strong)] sm:border-transparent rounded-lg transition-colors cursor-pointer"
               aria-label="Закрыть Инбокс"
             >
               <span className="sm:hidden">Закрыть</span>
@@ -81,7 +81,7 @@ export const InboxSidebar: React.FC<Props> = ({
         <div
           ref={setNodeRef}
           className={`flex-1 min-h-0 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-2 transition-colors ${
-            isOver ? 'bg-[#1A1A1C]/50' : ''
+            isOver ? 'bg-[var(--bg-card-hover)]/60' : ''
           }`}
         >
           <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
@@ -98,7 +98,7 @@ export const InboxSidebar: React.FC<Props> = ({
           </SortableContext>
 
           {tasks.length === 0 && !isAdding && (
-            <p className="text-xs text-[#666] text-center py-8 px-4 leading-relaxed">
+            <p className="text-xs text-[var(--text-muted)] text-center py-8 px-4 leading-relaxed">
               Скидывайте сюда быстрые мысли и идеи, а позже перетаскивайте их в нужные колонки дня.
             </p>
           )}
@@ -118,14 +118,14 @@ export const InboxSidebar: React.FC<Props> = ({
                     setIsAdding(false);
                   }
                 }}
-                className="w-full bg-[#161618] border border-[#00BCC5] rounded-xl p-3 text-[13px] text-[#F7F8F8] outline-none shadow-sm"
+                className="w-full bg-[var(--bg-card)] border border-[var(--accent)] rounded-xl p-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none shadow-sm"
                 placeholder="Быстрая мысль..."
               />
             </form>
           ) : (
             <button
               onClick={() => setIsAdding(true)}
-              className="flex items-center gap-2 text-[13px] text-[#8A8F98] hover:text-[#F7F8F8] p-3 border border-dashed border-[#333] hover:border-[#555] hover:bg-[#1A1A1C] rounded-xl transition-all mt-2 w-full text-left font-medium cursor-pointer"
+              className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-3 border border-dashed border-[var(--border-strong)] hover:border-[var(--accent)] hover:bg-[var(--bg-card-hover)] rounded-xl transition-all mt-2 w-full text-left font-medium cursor-pointer"
             >
               <Plus size={14} />
               <span>Добавить в инбокс</span>

@@ -18,7 +18,7 @@ export const Toast: React.FC<Props> = ({ toast, onDismiss }) => {
 
   return (
     <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] animate-in fade-in slide-in-from-bottom-2 duration-150">
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-[#16161A] border border-[#2C2C32] rounded-xl shadow-2xl shadow-black/80 text-xs text-[#F7F8F8]">
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-xl shadow-2xl shadow-black/20 dark:shadow-black/80 text-xs text-[var(--text-primary)]">
         <span className="whitespace-nowrap">{toast.message}</span>
         {toast.onUndo && (
           <button
@@ -26,7 +26,7 @@ export const Toast: React.FC<Props> = ({ toast, onDismiss }) => {
               toast.onUndo?.();
               onDismiss();
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#00BCC5]/15 hover:bg-[#00BCC5]/25 text-[#00BCC5] font-medium transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] hover:opacity-90 text-[var(--accent)] font-medium transition-opacity cursor-pointer whitespace-nowrap"
           >
             <RotateCcw size={12} />
             <span>{toast.undoLabel || 'Отменить'}</span>
@@ -34,7 +34,7 @@ export const Toast: React.FC<Props> = ({ toast, onDismiss }) => {
         )}
         <button
           onClick={onDismiss}
-          className="p-1 text-[#666] hover:text-[#F7F8F8] transition-colors cursor-pointer"
+          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           aria-label="Закрыть уведомление"
         >
           <X size={13} />
