@@ -20,7 +20,12 @@ import {
   Palette,
 } from 'lucide-react';
 import { AppTheme, CustomColumnTitles, SyncDiagnosticsResult, Task } from '@/types';
-import { getAuthErrorMessage, isInsideIframe, runSyncDiagnostic } from '../../lib/firebase';
+import {
+  getAuthErrorMessage,
+  getFirebaseConsoleUrl,
+  isInsideIframe,
+  runSyncDiagnostic,
+} from '../../lib/firebase';
 import { format } from 'date-fns';
 
 interface Props {
@@ -452,7 +457,7 @@ export const SettingsModal: React.FC<Props> = ({
                               Откройте настройки авторизации в Firebase Console:
                               <div className="mt-1">
                                 <a
-                                  href="https://console.firebase.google.com/project/gen-lang-client-0295430383/authentication/settings"
+                                  href={getFirebaseConsoleUrl()}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-md font-medium text-xs shadow-sm transition-colors"

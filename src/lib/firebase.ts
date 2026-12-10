@@ -221,6 +221,25 @@ export const getAuthErrorMessage = (error: unknown): {
     };
   }
 
+  if (code === 'auth/internal-error') {
+    return {
+      title: 'Не удалось загрузить модуль входа Google',
+      message: isIframe
+        ? 'Окно предпросмотра или настройки браузера заблокировали загрузку скрипта авторизации Google (apis.google.com). Откройте приложение в отдельной вкладке браузера — там вход работает стабильно.'
+        : 'Браузер или сеть заблокировали скрипт авторизации Google (apis.google.com). Отключите блокировщик рекламы/трекеров для этого сайта или проверьте подключение VPN и попробуйте снова.',
+      code,
+      isIframe,
+    };
+  }
+
+  if (code === 'auth/cancelled-popup-request') {
+    return {
+      title: 'Запрос входа отменён',
+      message: 'Предыдущее окно авторизации было закрыто из-за повторного нажатия. Попробуйте войти ещё раз.',
+      code,
+    };
+  }
+
   return {
     title: 'Не удалось войти через Google',
     message: isIframe
@@ -231,21 +250,40 @@ export const getAuthErrorMessage = (error: unknown): {
   };
 };
 
+const PENDING_REDIRECT_KEY = 'myplaner_pending_auth_redirect';
+
 export const loginWithGoogle = async (): Promise<User> => {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
 };
 
 export const loginWithGoogleRedirect = async (): Promise<void> => {
+  try {
+    sessionStorage.setItem(PENDING_REDIRECT_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
   await signInWithRedirect(auth, googleProvider);
 };
 
 export const checkRedirectResult = async (): Promise<User | null> => {
+  let hasPending = false;
+  try {
+    hasPending = sessionStorage.getItem(PENDING_REDIRECT_KEY) === '1';
+    if (hasPending) {
+      sessionStorage.removeItem(PENDING_REDIRECT_KEY);
+    }
+  } catch {
+    return null;
+  }
+
+  if (!hasPending) return null;
+
   try {
     const result = await getRedirectResult(auth);
     return result?.user || null;
   } catch (error) {
-    console.error('Redirect result error:', error);
+    console.warn('Redirect result warning:', error);
     return null;
   }
 };

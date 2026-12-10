@@ -1,12 +1,13 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { 
-  User, 
-  auth, 
-  onAuthStateChanged, 
-  loginWithGoogle, 
-  loginWithGoogleRedirect, 
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  User,
+  auth,
+  onAuthStateChanged,
+  loginWithGoogle,
+  loginWithGoogleRedirect,
   checkRedirectResult,
-  logout 
+  isInsideIframe,
+  logout,
 } from '../lib/firebase';
 
 interface AuthContextType {
@@ -26,10 +27,11 @@ const AuthContext = createContext<AuthContextType>({
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const signingInRef = useRef(false);
 
   useEffect(() => {
-    // 1. Check for incoming redirect result from Google OAuth
-    checkRedirectResult().catch(console.error);
+    // 1. Check for incoming redirect result only when a redirect was explicitly started
+    checkRedirectResult().catch(() => {});
 
     // 2. Listen to active auth state
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -40,25 +42,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const handleSignIn = async () => {
+    if (signingInRef.current) return null;
+    signingInRef.current = true;
+
     try {
       const u = await loginWithGoogle();
       return u;
     } catch (err: unknown) {
       const e = err as { code?: string };
-      const isStandalone = typeof window !== 'undefined' && (
-        window.matchMedia?.('(display-mode: standalone)').matches ||
-        (window.navigator as unknown as { standalone?: boolean })?.standalone === true
-      );
+      const inIframe = isInsideIframe();
+      const isStandalone =
+        typeof window !== 'undefined' &&
+        (window.matchMedia?.('(display-mode: standalone)').matches ||
+          (window.navigator as unknown as { standalone?: boolean })?.standalone === true);
 
-      // If popup was blocked or running in iOS standalone PWA, auto fallback to redirect
-      if (e?.code === 'auth/popup-blocked' || isStandalone) {
+      // Only fall back to redirect outside iframes when popups are blocked or in standalone iOS PWA
+      if (!inIframe && (e?.code === 'auth/popup-blocked' || (isStandalone && e?.code !== 'auth/internal-error'))) {
         console.warn('Popup blocked or PWA standalone mode detected. Redirecting to Google Sign-In...');
         await loginWithGoogleRedirect();
         return null;
       }
 
-      console.error('Failed to sign in (Popup):', err);
+      console.warn('Google sign-in did not complete:', e?.code || err);
       throw err;
+    } finally {
+      signingInRef.current = false;
     }
   };
 
@@ -66,17 +74,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await logout();
     } catch (err) {
-      console.error('Failed to sign out:', err);
+      console.warn('Failed to sign out:', err);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      loading, 
-      signIn: handleSignIn, 
-      signOut: handleSignOut 
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        signIn: handleSignIn,
+        signOut: handleSignOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
