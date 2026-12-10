@@ -29,12 +29,29 @@ const defaultTasks: Task[] = [
   { id: '5', columnId: 'personal', originalColumnId: 'personal', content: 'Записаться к врачу', checked: false, order: 4 },
 ];
 
-function todayStr(): string {
-  return format(new Date(), 'yyyy-MM-dd');
+function todayStr(baseDate: Date = new Date()): string {
+  return format(baseDate, 'yyyy-MM-dd');
 }
 
-function yesterdayStr(): string {
+function yesterdayStr(dayKey?: string): string {
+  if (dayKey) {
+    const [y, m, d] = dayKey.split('-').map(Number);
+    if (y && m && d) {
+      return format(subDays(new Date(y, m - 1, d, 12, 0, 0), 1), 'yyyy-MM-dd');
+    }
+  }
   return format(subDays(new Date(), 1), 'yyyy-MM-dd');
+}
+
+function getLocalDateKey(value?: string | number | null): string | null {
+  if (!value) return null;
+  try {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return format(d, 'yyyy-MM-dd');
+  } catch {
+    return null;
+  }
 }
 
 function sanitizeColumnId(col?: string): string {
@@ -88,14 +105,23 @@ function buildFirestoreTaskPayload(userId: string, task: Task, orderOverride?: n
   };
 }
 
-function applyDailyRollover(list: Task[], today: string, yesterday: string): { next: Task[]; changedIds: Set<string> } {
+function applyDailyRollover(
+  list: Task[],
+  today: string,
+  yesterday: string,
+  lastRolloverDate?: string | null
+): { next: Task[]; changedIds: Set<string>; archivedCount: number } {
   const nowIso = new Date().toISOString();
   const changedIds = new Set<string>();
+  let archivedCount = 0;
+  const dayAdvanced = Boolean(lastRolloverDate && lastRolloverDate < today);
 
   const next = list.map((t) => {
+    const taskDay = getLocalDateKey(t.completedAt) || getLocalDateKey(t.updatedAt);
+
     // 1. Habits reset each morning instead of getting archived
     if (t.columnId === 'habits') {
-      const completedToday = t.lastCompletedDate === today;
+      const completedToday = t.lastCompletedDate === today || (!t.lastCompletedDate && t.checked && taskDay === today);
       const completedYesterday = t.lastCompletedDate === yesterday;
       const currentStreak = t.streak || 0;
 
@@ -104,56 +130,68 @@ function applyDailyRollover(list: Task[], today: string, yesterday: string): { n
       }
 
       const nextStreak = completedYesterday ? currentStreak : 0;
-      const needsUncheck = t.checked;
+      const needsUncheck = t.checked && (Boolean(t.lastCompletedDate) || (taskDay !== null && taskDay < today) || dayAdvanced);
       const needsStreakReset = nextStreak !== currentStreak;
 
       if (needsUncheck || needsStreakReset) {
         changedIds.add(t.id);
         return {
           ...t,
-          checked: false,
+          checked: needsUncheck ? false : t.checked,
           streak: nextStreak,
         };
       }
       return t;
     }
 
-    // 2. Regular completed tasks move to archive on a new day
+    // 2. Regular completed tasks from any previous day move to archive automatically
     if (t.checked && t.columnId !== 'archive') {
-      changedIds.add(t.id);
-      return {
-        ...t,
-        columnId: 'archive',
-        originalColumnId: t.originalColumnId || t.columnId,
-        archivedAt: t.archivedAt || nowIso,
-      };
+      const completedOnEarlierDay =
+        (taskDay !== null && taskDay < today) ||
+        (taskDay === null && dayAdvanced);
+
+      if (completedOnEarlierDay) {
+        changedIds.add(t.id);
+        archivedCount += 1;
+        const preservedOrigin =
+          t.originalColumnId && t.originalColumnId !== 'archive'
+            ? t.originalColumnId
+            : t.columnId;
+        const preservedCompletedAt =
+          t.completedAt ||
+          (t.updatedAt && t.updatedAt > 0 ? new Date(t.updatedAt).toISOString() : nowIso);
+
+        return {
+          ...t,
+          columnId: 'archive',
+          originalColumnId: preservedOrigin,
+          completedAt: preservedCompletedAt,
+          archivedAt: t.archivedAt || nowIso,
+        };
+      }
     }
 
     return t;
   });
 
-  return { next, changedIds };
+  return { next, changedIds, archivedCount };
 }
 
 function getStoredTasks(): Task[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    let parsed: Task[] = stored ? JSON.parse(stored) : defaultTasks;
-
-    const lastDate = localStorage.getItem(DATE_KEY);
-    const today = todayStr();
-
-    if (lastDate && lastDate !== today) {
-      const { next } = applyDailyRollover(parsed, today, yesterdayStr());
-      parsed = next;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    }
-
-    localStorage.setItem(DATE_KEY, today);
-    return parsed;
+    return stored ? (JSON.parse(stored) as Task[]) : defaultTasks;
   } catch (e) {
     console.error('Failed to read tasks from localStorage', e);
     return defaultTasks;
+  }
+}
+
+function getStoredLastDate(): string | null {
+  try {
+    return localStorage.getItem(DATE_KEY);
+  } catch {
+    return null;
   }
 }
 
@@ -166,13 +204,16 @@ function getStoredColumnTitles(): CustomColumnTitles {
   }
 }
 
-export function useTasks() {
+export function useTasks(options?: { onAutoArchive?: (count: number) => void }) {
   const { user, loading: authLoading } = useAuth();
   const [tasks, setTasksState] = useState<Task[]>(getStoredTasks);
   const [customColumnTitles, setCustomColumnTitles] = useState<CustomColumnTitles>(getStoredColumnTitles);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [currentDay, setCurrentDay] = useState<string>(() => todayStr());
+  const [cloudReady, setCloudReady] = useState(false);
+  const [remoteLastRolloverDate, setRemoteLastRolloverDate] = useState<string | null>(null);
 
   const tasksRef = useRef<Task[]>(tasks);
   tasksRef.current = tasks;
@@ -180,8 +221,13 @@ export function useTasks() {
   const customTitlesRef = useRef<CustomColumnTitles>(customColumnTitles);
   customTitlesRef.current = customColumnTitles;
 
+  const onAutoArchiveRef = useRef(options?.onAutoArchive);
+  onAutoArchiveRef.current = options?.onAutoArchive;
+
+  const initialLocalDateRef = useRef<string | null>(getStoredLastDate());
   const initialMigrationDone = useRef(false);
-  const rolloverCheckedForUser = useRef<string | null>(null);
+  const lastAppliedRolloverSigRef = useRef<string | null>(null);
+  const syncedRolloverDateRef = useRef<string | null>(null);
 
   const persistLocal = useCallback((next: Task[]) => {
     tasksRef.current = next;
@@ -300,18 +346,50 @@ export function useTasks() {
     []
   );
 
+  // Track local day changes live (midnight rollover + iOS/iPad PWA wake from background)
+  useEffect(() => {
+    const checkDay = () => {
+      const nowDay = todayStr();
+      setCurrentDay((prev) => (prev === nowDay ? prev : nowDay));
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkDay();
+      }
+    };
+
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+    const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+    const midnightTimer = window.setTimeout(checkDay, msUntilMidnight);
+
+    window.addEventListener('focus', checkDay);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearTimeout(midnightTimer);
+      window.removeEventListener('focus', checkDay);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [currentDay]);
+
   // 1. Real-time Firestore listener for user's tasks & preferences
   useEffect(() => {
     if (authLoading) return;
 
     if (!user) {
       initialMigrationDone.current = false;
-      rolloverCheckedForUser.current = null;
+      lastAppliedRolloverSigRef.current = null;
+      syncedRolloverDateRef.current = null;
+      setCloudReady(false);
+      setRemoteLastRolloverDate(null);
       setSyncStatus('offline');
       setLastSyncError(null);
       return;
     }
 
+    setCloudReady(false);
     setSyncStatus('syncing');
     setLastSyncError(null);
 
@@ -333,6 +411,7 @@ export function useTasks() {
             setSyncStatus('synced');
             setLastSyncedAt(Date.now());
           }
+          setCloudReady(true);
           return;
         }
 
@@ -370,28 +449,10 @@ export function useTasks() {
 
         remoteTasks.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-        // Perform daily rollover once per session when date changed
-        const today = todayStr();
-        const storedDate = localStorage.getItem(DATE_KEY);
-        if (rolloverCheckedForUser.current !== `${user.uid}:${today}` && storedDate && storedDate !== today) {
-          rolloverCheckedForUser.current = `${user.uid}:${today}`;
-          const { next, changedIds } = applyDailyRollover(remoteTasks, today, yesterdayStr());
-          localStorage.setItem(DATE_KEY, today);
-          setTasksState(next);
-          persistLocal(next);
-          if (changedIds.size > 0) {
-            const changedTasks = next.filter((t) => changedIds.has(t.id));
-            commitTasksChunked(user.uid, changedTasks);
-            savePreferences(user.uid, { lastRolloverDate: today });
-            return;
-          }
-        } else {
-          rolloverCheckedForUser.current = `${user.uid}:${today}`;
-          localStorage.setItem(DATE_KEY, today);
-        }
-
         setTasksState(remoteTasks);
         persistLocal(remoteTasks);
+        setCloudReady(true);
+
         if (!snapshot.metadata.hasPendingWrites) {
           setSyncStatus('synced');
           setLastSyncedAt(Date.now());
@@ -411,6 +472,9 @@ export function useTasks() {
       (docSnap) => {
         if (!docSnap.exists()) return;
         const data = docSnap.data();
+        if (typeof data.lastRolloverDate === 'string' && data.lastRolloverDate) {
+          setRemoteLastRolloverDate(data.lastRolloverDate);
+        }
         if (data.columnTitles && typeof data.columnTitles === 'object') {
           const nextTitles = data.columnTitles as CustomColumnTitles;
           setCustomColumnTitles(nextTitles);
@@ -428,6 +492,69 @@ export function useTasks() {
       unsubPrefs();
     };
   }, [user, authLoading, commitTasksChunked, persistLocal, savePreferences]);
+
+  // 2. Daily rollover effect: archives completed tasks from earlier days & resets habits
+  // Runs outside onSnapshot once data is ready, and re-runs whenever the date changes.
+  useEffect(() => {
+    if (authLoading) return;
+    if (user && !cloudReady) return;
+
+    const today = currentDay;
+    const yesterday = yesterdayStr(today);
+    const effectiveLastDate = remoteLastRolloverDate || initialLocalDateRef.current;
+
+    const { next, changedIds, archivedCount } = applyDailyRollover(
+      tasks,
+      today,
+      yesterday,
+      effectiveLastDate
+    );
+
+    try {
+      localStorage.setItem(DATE_KEY, today);
+    } catch {
+      // ignore
+    }
+    initialLocalDateRef.current = today;
+
+    if (changedIds.size === 0) {
+      if (user && remoteLastRolloverDate !== today && syncedRolloverDateRef.current !== `${user.uid}:${today}`) {
+        syncedRolloverDateRef.current = `${user.uid}:${today}`;
+        savePreferences(user.uid, { lastRolloverDate: today });
+      }
+      return;
+    }
+
+    const sig = `${user?.uid || 'guest'}:${today}:${Array.from(changedIds).sort().join(',')}`;
+    if (lastAppliedRolloverSigRef.current === sig) {
+      return;
+    }
+    lastAppliedRolloverSigRef.current = sig;
+
+    setTasksState(next);
+    persistLocal(next);
+
+    if (archivedCount > 0) {
+      onAutoArchiveRef.current?.(archivedCount);
+    }
+
+    if (user) {
+      const changedTasks = next.filter((t) => changedIds.has(t.id));
+      syncedRolloverDateRef.current = `${user.uid}:${today}`;
+      commitTasksChunked(user.uid, changedTasks);
+      savePreferences(user.uid, { lastRolloverDate: today });
+    }
+  }, [
+    tasks,
+    currentDay,
+    authLoading,
+    user,
+    cloudReady,
+    remoteLastRolloverDate,
+    persistLocal,
+    commitTasksChunked,
+    savePreferences,
+  ]);
 
   // Optimistic local setter used during drag-over (no Firestore write until drop!)
   const setTasksLocalOnly = useCallback(
@@ -630,6 +757,7 @@ export function useTasks() {
                 ? t.originalColumnId
                 : 'tasks',
             checked: false,
+            completedAt: undefined,
             archivedAt: undefined,
           };
           return updatedTask;
@@ -738,6 +866,7 @@ export function useTasks() {
 
   return {
     tasks,
+    currentDay,
     setTasksLocalOnly,
     commitOrderChange,
     customColumnTitles,

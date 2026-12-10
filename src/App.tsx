@@ -50,6 +50,14 @@ export default function App() {
 
   const { startFocusOnTask } = usePomodoro();
 
+  const showToast = (item: Omit<ToastItem, 'id'>) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ ...item, id: String(Date.now()) });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 5000);
+  };
+
   const {
     tasks,
     setTasksLocalOnly,
@@ -68,18 +76,16 @@ export default function App() {
     archiveCompletedTasks,
     clearArchive,
     forceSyncNow,
-  } = useTasks();
+  } = useTasks({
+    onAutoArchive: (count) => {
+      showToast({
+        message: `В архив автоматически перенесено задач за прошлые дни: ${count}`,
+      });
+    },
+  });
 
   const tasksRef = useRef(tasks);
   tasksRef.current = tasks;
-
-  const showToast = (item: Omit<ToastItem, 'id'>) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ ...item, id: String(Date.now()) });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 5000);
-  };
 
   const handleToggleSidebarCollapse = () => {
     setIsSidebarCollapsed((prev) => {

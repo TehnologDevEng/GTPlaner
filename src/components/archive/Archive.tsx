@@ -71,7 +71,7 @@ export function Archive({
       }
 
       if (selectedPeriod !== 'all') {
-        const raw = task.archivedAt || task.completedAt;
+        const raw = task.completedAt || task.archivedAt;
         if (raw) {
           const taskDate = new Date(raw).getTime();
           const now = Date.now();
@@ -88,14 +88,14 @@ export function Archive({
   const groupedTasks = useMemo(() => {
     const groups: Record<string, Task[]> = {};
     const sorted = [...filteredTasks].sort((a, b) => {
-      const aTime = new Date(a.archivedAt || a.completedAt || 0).getTime();
-      const bTime = new Date(b.archivedAt || b.completedAt || 0).getTime();
+      const aTime = new Date(a.completedAt || a.archivedAt || 0).getTime();
+      const bTime = new Date(b.completedAt || b.archivedAt || 0).getTime();
       return bTime - aTime;
     });
 
     sorted.forEach((task) => {
       let label = 'Ранее';
-      const raw = task.archivedAt || task.completedAt;
+      const raw = task.completedAt || task.archivedAt;
       if (raw) {
         try {
           const date = new Date(raw);
