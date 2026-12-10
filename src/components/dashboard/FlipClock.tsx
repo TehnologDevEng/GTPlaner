@@ -8,7 +8,7 @@ const Digit = ({ value }: { value: string }) => (
     {/* Center hinge hairline */}
     <div className="absolute top-1/2 left-0 right-0 h-[1.5px] bg-[var(--border-strong)]/80 dark:bg-black/90 z-20 -translate-y-1/2 shadow-[0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[0_1px_1px_rgba(255,255,255,0.04)]" />
 
-    <span className="text-[32px] sm:text-[48px] lg:text-[56px] font-bold text-[var(--accent)] tracking-tight z-10 font-mono tabular-nums leading-none">
+    <span className="text-[32px] sm:text-[48px] lg:text-[56px] font-bold text-[#1F1D1A] dark:text-[#00BCC5] tracking-tight z-10 font-mono tabular-nums leading-none">
       {value}
     </span>
   </div>
@@ -33,8 +33,8 @@ export function FlipClock() {
       <Digit value={hours[1]} />
 
       <div className="flex flex-col gap-2 sm:gap-2.5 mx-0.5 sm:mx-1.5 shrink-0" aria-hidden="true">
-        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--accent)] opacity-60" />
-        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--accent)] opacity-60" />
+        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#888276]/65 dark:bg-[#00BCC5]/60" />
+        <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#888276]/65 dark:bg-[#00BCC5]/60" />
       </div>
 
       <Digit value={minutes[0]} />

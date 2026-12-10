@@ -99,7 +99,7 @@ export const BoardColumn: React.FC<Props> = ({
               <h3
                 onDoubleClick={() => setIsRenaming(true)}
                 title="Двойной клик для переименования"
-                className="font-medium text-[var(--text-primary)] text-[13px] tracking-tight truncate cursor-text"
+                className="font-signature text-[24px] leading-none text-[var(--text-primary)] tracking-wide font-normal truncate cursor-text pt-0.5"
               >
                 {column.title}
               </h3>

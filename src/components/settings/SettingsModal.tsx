@@ -164,9 +164,11 @@ export const SettingsModal: React.FC<Props> = ({
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h2 className="text-base font-medium text-[var(--text-primary)] flex items-baseline gap-2">
-              <span>Настройки</span>
-              <span className="font-signature text-[24px] leading-none tracking-wide">
+            <h2 className="flex items-baseline gap-2 text-[var(--text-primary)]">
+              <span className="font-signature text-[28px] leading-none tracking-wide font-normal">
+                Настройки
+              </span>
+              <span className="font-signature text-[26px] leading-none tracking-wide font-normal">
                 <span className="text-[var(--accent)]">MY</span>Planer
               </span>
             </h2>
@@ -239,7 +241,7 @@ export const SettingsModal: React.FC<Props> = ({
                   <span>Оформление</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
-                  {/* Paper Moleskine card */}
+                  {/* Light Paper + Terracotta card */}
                   <button
                     type="button"
                     onClick={() => onChangeTheme('paper')}
@@ -249,7 +251,7 @@ export const SettingsModal: React.FC<Props> = ({
                         : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    {/* Tactile miniature Moleskine notebook preview */}
+                    {/* Tactile miniature warm paper + terracotta preview */}
                     <div
                       className="h-14 rounded-lg border border-[#DFD7C7] mb-2.5 p-2 flex flex-col justify-between overflow-hidden"
                       style={{
@@ -260,25 +262,25 @@ export const SettingsModal: React.FC<Props> = ({
                     >
                       <div className="flex items-center justify-between">
                         <span className="h-1.5 w-10 rounded-full bg-[#1F1D1A]/75" />
-                        <span className="h-1.5 w-4 rounded-full bg-[#007F87]" />
+                        <span className="h-1.5 w-4 rounded-full bg-[#A64B2A]" />
                       </div>
                       <div className="bg-[#FAF7F0] border border-[#DFD7C7] rounded px-1.5 py-1 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#007F87]" />
+                        <span className="w-2 h-2 rounded-full bg-[#A64B2A]" />
                         <span className="h-1.5 flex-1 rounded-full bg-[#1F1D1A]/25" />
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-medium text-[var(--text-primary)]">
-                        Бумага Moleskine
+                      <span className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                        Светлая
                       </span>
                       {theme === 'paper' && <Check size={14} className="text-[var(--accent)] shrink-0" />}
                     </div>
-                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                      Тёплая слоновая бумага
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-1">
+                      Тёплая бумага и терракота
                     </p>
                   </button>
 
-                  {/* Obsidian Dark card */}
+                  {/* Obsidian Dark + Linear Turquoise card */}
                   <button
                     type="button"
                     onClick={() => onChangeTheme('dark')}
@@ -300,13 +302,13 @@ export const SettingsModal: React.FC<Props> = ({
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-medium text-[var(--text-primary)]">
-                        Чёрный обсидиан
+                      <span className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                        Тёмная
                       </span>
                       {theme === 'dark' && <Check size={14} className="text-[var(--accent)] shrink-0" />}
                     </div>
-                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                      Глубокая тёмная тема
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-1">
+                      Обсидиан и бирюза
                     </p>
                   </button>
                 </div>

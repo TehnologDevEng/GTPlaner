@@ -13,10 +13,9 @@ import {
   Play,
   Pause,
   Timer,
-  BookOpen,
-  Moon,
 } from 'lucide-react';
 import { UserProfile } from './UserProfile';
+import { ThemeToggle } from '../common/ThemeToggle';
 import { useGlobalAudio } from '@/context/AudioContext';
 import { usePomodoro } from '@/context/PomodoroContext';
 import { AppTheme } from '@/types';
@@ -32,7 +31,7 @@ interface SidebarProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   theme: AppTheme;
-  onToggleTheme: () => void;
+  onChangeTheme: (next: AppTheme) => void;
 }
 
 export function Sidebar({
@@ -46,7 +45,7 @@ export function Sidebar({
   isCollapsed,
   onToggleCollapse,
   theme,
-  onToggleTheme,
+  onChangeTheme,
 }: SidebarProps) {
   const { isPlaying, station, togglePlay } = useGlobalAudio();
   const { isRunning, secondsLeft, toggleRunning } = usePomodoro();
@@ -302,38 +301,32 @@ export function Sidebar({
             <UserProfile syncStatus={syncStatus} onOpenSettings={onOpenSettings} />
           )}
 
-          {/* One-click Moleskine Paper / Obsidian Dark theme switcher */}
-          <button
-            onClick={onToggleTheme}
-            title={theme === 'dark' ? 'Включить светлую тему «Бумага Moleskine»' : 'Включить тёмную тему'}
-            className={cn(
-              'w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer group',
-              isCollapsed && 'justify-center px-0'
-            )}
-          >
-            {theme === 'dark' ? (
-              <BookOpen size={16} className="group-hover:text-[var(--accent)] transition-colors shrink-0" />
-            ) : (
-              <Moon size={16} className="group-hover:text-[var(--accent)] transition-colors shrink-0" />
-            )}
-            {!isCollapsed && (
-              <span className="truncate">
-                {theme === 'dark' ? 'Бумага Moleskine' : 'Тёмная тема'}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={onOpenSettings}
-            title="Настройки"
-            className={cn(
-              'w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer group',
-              isCollapsed && 'justify-center px-0'
-            )}
-          >
-            <Settings size={16} className="group-hover:text-[var(--accent)] transition-colors shrink-0" />
-            {!isCollapsed && <span>Настройки</span>}
-          </button>
+          {/* Compact Settings + laconic Sun/Moon theme toggle */}
+          {isCollapsed ? (
+            <div className="flex flex-col items-center gap-1.5">
+              <ThemeToggle theme={theme} onChangeTheme={onChangeTheme} compact />
+              <button
+                onClick={onOpenSettings}
+                title="Настройки"
+                aria-label="Настройки"
+                className="w-full flex items-center justify-center py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer group"
+              >
+                <Settings size={16} className="group-hover:text-[var(--accent)] transition-colors shrink-0" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onOpenSettings}
+                title="Настройки"
+                className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors cursor-pointer group"
+              >
+                <Settings size={16} className="group-hover:text-[var(--accent)] transition-colors shrink-0" />
+                <span className="truncate">Настройки</span>
+              </button>
+              <ThemeToggle theme={theme} onChangeTheme={onChangeTheme} />
+            </div>
+          )}
         </div>
       </aside>
 

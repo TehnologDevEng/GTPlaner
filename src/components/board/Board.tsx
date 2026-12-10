@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { BoardColumnId, CustomColumnTitles, Task } from '@/types';
+import { AppTheme, BoardColumnId, CustomColumnTitles, Task } from '@/types';
 import { BoardColumn } from './BoardColumn';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { usePomodoro } from '../../context/PomodoroContext';
 import { COLUMN_META, getBoardColumns } from '@/constants/columns';
 import { Timer, Pause, Play, Search, SlidersHorizontal } from 'lucide-react';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 type BoardFilter = 'all' | 'active' | 'high';
 
@@ -26,6 +27,8 @@ interface Props {
   onSelectTask: (task: Task) => void;
   onRenameColumn: (columnId: BoardColumnId, newTitle: string) => void;
   onOpenCommandMenu: () => void;
+  theme: AppTheme;
+  onChangeTheme: (next: AppTheme) => void;
 }
 
 export function Board({
@@ -38,6 +41,8 @@ export function Board({
   onSelectTask,
   onRenameColumn,
   onOpenCommandMenu,
+  theme,
+  onChangeTheme,
 }: Props) {
   const { user } = useAuth();
   const { isRunning, secondsLeft, focusedTask, toggleRunning } = usePomodoro();
@@ -99,11 +104,11 @@ export function Board({
         {/* Top bar */}
         <div className="h-[54px] sm:h-[58px] flex items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-[15px] font-medium text-[var(--text-primary)] tracking-tight truncate">
+            <h1 className="font-signature text-[24px] sm:text-[26px] leading-none text-[var(--text-primary)] tracking-wide truncate pt-0.5">
               {formattedToday}
             </h1>
             <span className="text-[var(--border-strong)] hidden sm:inline">/</span>
-            <span className="font-signature text-[22px] leading-none text-[var(--accent)] hidden sm:inline whitespace-nowrap pt-0.5">
+            <span className="font-signature text-[24px] leading-none text-[var(--accent)] hidden sm:inline whitespace-nowrap pt-0.5">
               Ежедневник
             </span>
             {user && (
@@ -114,7 +119,7 @@ export function Board({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Active Pomodoro indicator when working on board */}
             {showActiveTimer && (
               <button
@@ -156,7 +161,7 @@ export function Board({
             <button
               type="button"
               onClick={() => setShowMobileFilter((prev) => !prev)}
-              className={`md:hidden h-8 px-2.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`md:hidden h-8 px-2 rounded-lg border text-xs flex items-center gap-1 transition-colors cursor-pointer ${
                 filter !== 'all' || showMobileFilter
                   ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-medium'
                   : 'bg-[var(--bg-card)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
@@ -167,7 +172,7 @@ export function Board({
               <SlidersHorizontal size={14} />
               {filter !== 'all' && (
                 <span className="text-[11px]">
-                  {filter === 'active' ? 'Активные' : 'Важные'}
+                  {filter === 'active' ? 'Акт.' : 'Важн.'}
                 </span>
               )}
             </button>
@@ -183,6 +188,9 @@ export function Board({
               <Search size={14} />
               <span className="hidden xl:inline text-[11px]">Поиск</span>
             </button>
+
+            {/* Mobile Sun/Moon icon theme toggle */}
+            <ThemeToggle theme={theme} onChangeTheme={onChangeTheme} className="md:hidden" />
 
             {/* Quick jump tabs for wide desktop */}
             <div className="hidden xl:flex items-center gap-1.5 pl-1 border-l border-[var(--border-subtle)]">

@@ -280,7 +280,7 @@ export default function App() {
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={handleToggleSidebarCollapse}
           theme={theme}
-          onToggleTheme={() => changeTheme(theme === 'dark' ? 'paper' : 'dark')}
+          onChangeTheme={changeTheme}
         />
 
         <main className="flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden relative">
@@ -295,6 +295,8 @@ export default function App() {
               onSelectTask={handleSelectTask}
               onRenameColumn={renameColumn}
               onOpenCommandMenu={() => setIsCommandMenuOpen(true)}
+              theme={theme}
+              onChangeTheme={changeTheme}
             />
           )}
           {view === 'dashboard' && (
@@ -302,6 +304,8 @@ export default function App() {
               tasks={tasks}
               onToggleTask={toggleTask}
               onSelectTask={handleSelectTask}
+              theme={theme}
+              onChangeTheme={changeTheme}
             />
           )}
           {view === 'archive' && (
@@ -312,6 +316,8 @@ export default function App() {
               onDeletePermanently={handleDeleteWithUndo}
               onArchiveCompleted={handleArchiveCompletedWithToast}
               onClearArchive={clearArchive}
+              theme={theme}
+              onChangeTheme={changeTheme}
             />
           )}
         </main>

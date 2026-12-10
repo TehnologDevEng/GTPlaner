@@ -18,9 +18,10 @@ import {
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
-import { Task } from '@/types';
+import { AppTheme, Task } from '@/types';
 import { FlipClock } from './FlipClock';
 import { WeeklyActivityChart } from './WeeklyActivityChart';
+import { ThemeToggle } from '../common/ThemeToggle';
 import { useGlobalAudio, RADIO_STATIONS } from '@/context/AudioContext';
 import { usePomodoro, POMODORO_DURATIONS, PomodoroMode } from '@/context/PomodoroContext';
 
@@ -45,9 +46,11 @@ interface Props {
   tasks: Task[];
   onToggleTask: (id: string) => void;
   onSelectTask: (task: Task) => void;
+  theme: AppTheme;
+  onChangeTheme: (next: AppTheme) => void;
 }
 
-export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
+export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTheme }: Props) {
   const [quote, setQuote] = useState(quotes[0]);
   const [clockTab, setClockTab] = useState<'clock' | 'pomodoro'>('clock');
   const [playerMode, setPlayerMode] = useState<'radio' | 'soundcloud'>('radio');
@@ -119,13 +122,16 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
         <div className="w-full max-w-[1040px] mx-auto md:my-auto space-y-5 sm:space-y-7">
           {/* Centered editorial header */}
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
-            <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-              <h1 className="font-signature text-[42px] sm:text-[52px] leading-none text-[var(--text-primary)] tracking-wide font-normal text-balance">
-                {greeting}
-              </h1>
-              <span className="text-[13px] text-[var(--text-secondary)] font-normal">
-                {formattedDate}
-              </span>
+            <div className="flex items-start justify-between gap-3 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 min-w-0">
+                <h1 className="font-signature text-[42px] sm:text-[52px] leading-none text-[var(--text-primary)] tracking-wide font-normal text-balance">
+                  {greeting}
+                </h1>
+                <span className="text-[13px] text-[var(--text-secondary)] font-normal">
+                  {formattedDate}
+                </span>
+              </div>
+              <ThemeToggle theme={theme} onChangeTheme={onChangeTheme} className="md:hidden mt-1" />
             </div>
 
             <div className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)] tabular-nums">
@@ -152,7 +158,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
             {/* Clock & Pomodoro Card */}
             <section className={`lg:col-span-7 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-[13px] font-medium text-[var(--text-secondary)]">
+                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
                   {clockTab === 'clock' ? 'Текущее время' : 'Таймер фокуса'}
                 </h2>
                 <div className="flex bg-[var(--bg-well)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
@@ -204,7 +210,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                   </div>
 
                   <div className="text-center py-1">
-                    <div className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-[var(--accent)]">
+                    <div className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-[var(--text-primary)] dark:text-[#00BCC5]">
                       {pomoMins}:{pomoSecs}
                     </div>
                     {focusedTask && (
@@ -256,8 +262,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
             {/* Productivity Card */}
             <section className={`lg:col-span-5 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div>
-                <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
-                  <Zap size={14} className="text-[var(--accent)]" />
+                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+                  <Zap size={15} className="text-[var(--accent)] shrink-0" />
                   <span>Продуктивность</span>
                 </h2>
 
@@ -270,7 +276,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
 
                 <div className="w-full bg-[var(--bg-well)] h-2 rounded-full mt-5 overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-[#C84638] via-[#D07638] to-[var(--accent)]"
+                    className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-[#C87D55] to-[#A64B2A] dark:from-[#C84638] dark:via-[#D07638] dark:to-[#00BCC5]"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -307,8 +313,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
           {/* Row 2: Main Focus List (Clean hairline-divided rows, no nested boxes) */}
           <section className={cardClass}>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
-                <Target size={14} className="text-[var(--accent)]" />
+              <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+                <Target size={15} className="text-[var(--accent)] shrink-0" />
                 <span>Главный фокус</span>
               </h2>
               {focusTasks.length > 0 && (
@@ -389,8 +395,8 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
             {/* Persistent Lo-Fi Player Card */}
             <section className={`${cardClass} flex flex-col justify-between min-h-[224px]`}>
               <div className="flex items-center justify-between gap-3 mb-5">
-                <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
-                  <Headphones size={14} className="text-[var(--accent)]" />
+                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+                  <Headphones size={15} className="text-[var(--accent)] shrink-0" />
                   <span>Lo-Fi Фокус</span>
                 </h2>
                 <div className="flex bg-[var(--bg-well)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
@@ -490,7 +496,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                     scrolling="no"
                     frameBorder="no"
                     allow="autoplay"
-                    src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chillhopdotcom&color=%23007F87&auto_play=false&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=true&visual=true"
+                    src={`https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chillhopdotcom&color=${theme === 'dark' ? '%2300BCC5' : '%23A64B2A'}&auto_play=false&hide_related=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=true&visual=true`}
                     className="flex-1 min-h-[164px]"
                     title="SoundCloud Chillhop Player"
                   />
@@ -505,7 +511,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask }: Props) {
                 className="absolute -top-3 -right-3 text-[var(--border-subtle)] dark:text-[#1D1D21] opacity-70 dark:opacity-55 rotate-12 pointer-events-none"
                 aria-hidden="true"
               />
-              <h2 className="text-[13px] font-medium text-[var(--text-secondary)] relative z-10">
+              <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal relative z-10">
                 Цитата дня
               </h2>
               <blockquote className="text-[17px] sm:text-[19px] font-medium text-[var(--text-primary)] leading-relaxed relative z-10 my-4 text-balance">

@@ -28,18 +28,18 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen w-screen bg-[#000000] text-[#F7F8F8] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#121214] border border-[#262628] rounded-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-amber-400">
+        <div className="min-h-screen w-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3 text-[var(--warning)]">
               <AlertTriangle size={20} />
-              <h2 className="text-base font-semibold text-[#F7F8F8]">Произошла ошибка</h2>
+              <h2 className="font-signature text-[24px] leading-none text-[var(--text-primary)] tracking-wide font-normal">Произошла ошибка</h2>
             </div>
-            <p className="text-xs text-[#8A8F98] leading-relaxed break-words">
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed break-words">
               {this.state.errorMessage}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#00BCC5] hover:bg-[#00A5AD] text-white rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-lg transition-colors cursor-pointer"
             >
               <RefreshCw size={14} />
               <span>Перезагрузить</span>

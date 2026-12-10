@@ -72,9 +72,9 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
 
   const getHeatColor = (count: number) => {
     if (count === 0) return 'bg-[var(--bg-well)]';
-    if (count === 1) return 'bg-[#007F87]/30 dark:bg-[#00BCC5]/30';
-    if (count <= 3) return 'bg-[#007F87]/55 dark:bg-[#00BCC5]/55';
-    if (count <= 5) return 'bg-[#007F87]/80 dark:bg-[#00BCC5]/80';
+    if (count === 1) return 'bg-[#A64B2A]/25 dark:bg-[#00BCC5]/30';
+    if (count <= 3) return 'bg-[#A64B2A]/50 dark:bg-[#00BCC5]/55';
+    if (count <= 5) return 'bg-[#A64B2A]/75 dark:bg-[#00BCC5]/80';
     return 'bg-[var(--accent)]';
   };
 
@@ -82,8 +82,8 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
     <section className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 flex flex-col gap-6 shadow-[0_1px_2px_rgba(31,29,26,0.04)] dark:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-[13px] font-medium text-[var(--text-secondary)] flex items-center gap-2">
-            <BarChart3 size={14} className="text-[var(--accent)]" />
+          <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+            <BarChart3 size={15} className="text-[var(--accent)] shrink-0" />
             <span>Активность за 7 дней</span>
           </h2>
           <div className="flex items-baseline gap-2.5 mt-2 text-xs text-[var(--text-secondary)] tabular-nums">
@@ -133,7 +133,7 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
                     day.isToday
                       ? 'bg-[var(--accent)]'
                       : day.count > 0
-                      ? 'bg-[#007F87]/45 group-hover:bg-[#007F87]/75 dark:bg-[#00BCC5]/45 dark:group-hover:bg-[#00BCC5]/75'
+                      ? 'bg-[#A64B2A]/45 group-hover:bg-[#A64B2A]/75 dark:bg-[#00BCC5]/45 dark:group-hover:bg-[#00BCC5]/75'
                       : 'bg-[var(--bg-well)]'
                   }`}
                   style={{ height: `${heightPct}%` }}

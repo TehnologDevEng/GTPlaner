@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { CustomColumnTitles, Task } from '@/types';
+import { AppTheme, CustomColumnTitles, Task } from '@/types';
 import {
   Archive as ArchiveIcon,
   RotateCcw,
@@ -12,6 +12,7 @@ import {
 import { format, isToday, isYesterday } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { BOARD_COLUMNS, COLUMN_META, getColumnTitle } from '@/constants/columns';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 interface Props {
   tasks: Task[];
@@ -20,6 +21,8 @@ interface Props {
   onDeletePermanently: (id: string) => void;
   onArchiveCompleted: () => void;
   onClearArchive: (olderThanDays?: number) => void;
+  theme: AppTheme;
+  onChangeTheme: (next: AppTheme) => void;
 }
 
 export function Archive({
@@ -29,6 +32,8 @@ export function Archive({
   onDeletePermanently,
   onArchiveCompleted,
   onClearArchive,
+  theme,
+  onChangeTheme,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -134,14 +139,14 @@ export function Archive({
             </div>
             <div>
               <div className="flex items-baseline gap-2.5">
-                <h1 className="text-base font-semibold text-[var(--text-primary)] tracking-tight">
+                <h1 className="font-signature text-[28px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
                   Архив задач
                 </h1>
                 <span className="font-signature text-[21px] leading-none text-[var(--accent)] hidden sm:inline">
                   история дней
                 </span>
               </div>
-              <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+              <p className="text-xs text-[var(--text-secondary)] tabular-nums mt-0.5">
                 {archivedTasks.length > 0
                   ? `Сохранено в истории: ${archivedTasks.length}`
                   : 'Выполненные задачи структурируются по дням'}
@@ -150,6 +155,7 @@ export function Archive({
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle theme={theme} onChangeTheme={onChangeTheme} className="md:hidden" />
             {completedOnBoardCount > 0 && (
               <button
                 onClick={onArchiveCompleted}
@@ -284,7 +290,7 @@ export function Archive({
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
                     <Calendar size={14} className="text-[var(--accent)]" />
-                    <h2 className="text-xs font-semibold text-[var(--text-primary)] tracking-wide uppercase">
+                    <h2 className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
                       {dateLabel}
                     </h2>
                   </div>
