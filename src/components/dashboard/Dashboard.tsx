@@ -124,7 +124,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
             <div className="flex items-start justify-between gap-3 w-full sm:w-auto">
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 min-w-0">
-                <h1 className="font-signature text-[42px] sm:text-[52px] leading-none text-[var(--text-primary)] tracking-wide font-normal text-balance">
+                <h1 className="font-signature text-[42px] sm:text-[52px] leading-[1.2] pb-1 text-[var(--text-primary)] tracking-wide font-normal text-balance">
                   {greeting}
                 </h1>
                 <span className="text-[13px] text-[var(--text-secondary)] font-normal">
@@ -158,7 +158,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
             {/* Clock & Pomodoro Card */}
             <section className={`lg:col-span-7 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                <h2 className="font-signature text-[23px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">
                   {clockTab === 'clock' ? 'Текущее время' : 'Таймер фокуса'}
                 </h2>
                 <div className="flex bg-[var(--bg-well)] rounded-lg p-0.5 border border-[var(--border-subtle)]">
@@ -262,7 +262,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
             {/* Productivity Card */}
             <section className={`lg:col-span-5 ${cardClass} flex flex-col justify-between min-h-[248px]`}>
               <div>
-                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+                <h2 className="font-signature text-[23px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
                   <Zap size={15} className="text-[var(--accent)] shrink-0" />
                   <span>Продуктивность</span>
                 </h2>
@@ -313,7 +313,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
           {/* Row 2: Main Focus List (Clean hairline-divided rows, no nested boxes) */}
           <section className={cardClass}>
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+              <h2 className="font-signature text-[23px] leading-[1.35] pb-1 text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
                 <Target size={15} className="text-[var(--accent)] shrink-0" />
                 <span>Главный фокус</span>
               </h2>
@@ -395,7 +395,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
             {/* Persistent Lo-Fi Player Card */}
             <section className={`${cardClass} flex flex-col justify-between min-h-[224px]`}>
               <div className="flex items-center justify-between gap-3 mb-5">
-                <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+                <h2 className="font-signature text-[23px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
                   <Headphones size={15} className="text-[var(--accent)] shrink-0" />
                   <span>Lo-Fi Фокус</span>
                 </h2>
@@ -511,13 +511,13 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
                 className="absolute -top-3 -right-3 text-[var(--border-subtle)] dark:text-[#1D1D21] opacity-70 dark:opacity-55 rotate-12 pointer-events-none"
                 aria-hidden="true"
               />
-              <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal relative z-10">
+              <h2 className="font-signature text-[23px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal relative z-10">
                 Цитата дня
               </h2>
               <blockquote className="text-[17px] sm:text-[19px] font-medium text-[var(--text-primary)] leading-relaxed relative z-10 my-4 text-balance">
                 «{quote.text}»
               </blockquote>
-              <p className="font-signature text-[28px] leading-none text-[var(--accent)] relative z-10 text-right pr-1">
+              <p className="font-signature text-[28px] leading-[1.3] pb-0.5 text-[var(--accent)] relative z-10 text-right pr-1">
                 — {quote.author}
               </p>
             </section>

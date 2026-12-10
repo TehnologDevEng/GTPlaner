@@ -73,7 +73,7 @@ export const BoardColumn: React.FC<Props> = ({
 
   return (
     <div className="w-[82vw] max-w-[310px] sm:w-[300px] shrink-0 flex flex-col max-h-full">
-      <div className="group/col flex items-center justify-between mb-3 px-1 gap-2">
+      <div className="group/col flex items-center justify-between mb-2.5 px-1 gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${columnColor}`} />
           {isRenaming ? (
@@ -99,7 +99,7 @@ export const BoardColumn: React.FC<Props> = ({
               <h3
                 onDoubleClick={() => setIsRenaming(true)}
                 title="Двойной клик для переименования"
-                className="font-signature text-[24px] leading-none text-[var(--text-primary)] tracking-wide font-normal truncate cursor-text pt-0.5"
+                className="font-signature text-[24px] leading-[1.4] text-[var(--text-primary)] tracking-wide font-normal truncate cursor-text pt-0.5 pb-1"
               >
                 {column.title}
               </h3>

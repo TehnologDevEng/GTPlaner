@@ -165,10 +165,10 @@ export const SettingsModal: React.FC<Props> = ({
         <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <h2 className="flex items-baseline gap-2 text-[var(--text-primary)]">
-              <span className="font-signature text-[28px] leading-none tracking-wide font-normal">
+              <span className="font-signature text-[28px] leading-[1.3] pb-0.5 tracking-wide font-normal">
                 Настройки
               </span>
-              <span className="font-signature text-[26px] leading-none tracking-wide font-normal">
+              <span className="font-signature text-[26px] leading-[1.3] pb-0.5 tracking-wide font-normal">
                 <span className="text-[var(--accent)]">MY</span>Planer
               </span>
             </h2>
@@ -270,7 +270,7 @@ export const SettingsModal: React.FC<Props> = ({
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                      <span className="font-signature text-[22px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">
                         Светлая
                       </span>
                       {theme === 'paper' && <Check size={14} className="text-[var(--accent)] shrink-0" />}
@@ -302,7 +302,7 @@ export const SettingsModal: React.FC<Props> = ({
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                      <span className="font-signature text-[22px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">
                         Тёмная
                       </span>
                       {theme === 'dark' && <Check size={14} className="text-[var(--accent)] shrink-0" />}

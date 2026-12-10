@@ -139,10 +139,10 @@ export function Archive({
             </div>
             <div>
               <div className="flex items-baseline gap-2.5">
-                <h1 className="font-signature text-[28px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                <h1 className="font-signature text-[28px] leading-[1.3] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">
                   Архив задач
                 </h1>
-                <span className="font-signature text-[21px] leading-none text-[var(--accent)] hidden sm:inline">
+                <span className="font-signature text-[21px] leading-[1.3] pb-0.5 text-[var(--accent)] hidden sm:inline">
                   история дней
                 </span>
               </div>
@@ -290,7 +290,7 @@ export function Archive({
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
                     <Calendar size={14} className="text-[var(--accent)]" />
-                    <h2 className="font-signature text-[22px] leading-none text-[var(--text-primary)] tracking-wide font-normal">
+                    <h2 className="font-signature text-[22px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">
                       {dateLabel}
                     </h2>
                   </div>

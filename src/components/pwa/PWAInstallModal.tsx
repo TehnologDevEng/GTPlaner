@@ -104,7 +104,7 @@ export const PWAInstallModal: React.FC<ModalProps> = ({
             </svg>
           </div>
           <div>
-            <h3 className="font-signature text-[25px] leading-none text-[var(--text-primary)] tracking-wide font-normal">Установка MYPlaner</h3>
+            <h3 className="font-signature text-[25px] leading-[1.3] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">Установка MYPlaner</h3>
             <p className="text-xs text-[var(--text-muted)] mt-1">Как полноценное приложение на рабочий стол</p>
           </div>
         </div>

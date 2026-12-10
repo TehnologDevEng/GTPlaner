@@ -82,7 +82,7 @@ export const WeeklyActivityChart: React.FC<Props> = ({ tasks }) => {
     <section className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 flex flex-col gap-6 shadow-[0_1px_2px_rgba(31,29,26,0.04)] dark:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-signature text-[23px] leading-none text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
+          <h2 className="font-signature text-[23px] leading-[1.35] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal flex items-center gap-2">
             <BarChart3 size={15} className="text-[var(--accent)] shrink-0" />
             <span>Активность за 7 дней</span>
           </h2>

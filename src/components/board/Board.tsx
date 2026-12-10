@@ -104,11 +104,11 @@ export function Board({
         {/* Top bar */}
         <div className="h-[54px] sm:h-[58px] flex items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="font-signature text-[24px] sm:text-[26px] leading-none text-[var(--text-primary)] tracking-wide truncate pt-0.5">
+            <h1 className="font-signature text-[24px] sm:text-[26px] leading-[1.35] text-[var(--text-primary)] tracking-wide truncate py-0.5">
               {formattedToday}
             </h1>
             <span className="text-[var(--border-strong)] hidden sm:inline">/</span>
-            <span className="font-signature text-[24px] leading-none text-[var(--accent)] hidden sm:inline whitespace-nowrap pt-0.5">
+            <span className="font-signature text-[24px] leading-[1.35] text-[var(--accent)] hidden sm:inline whitespace-nowrap py-0.5">
               Ежедневник
             </span>
             {user && (

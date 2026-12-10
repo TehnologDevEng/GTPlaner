@@ -32,7 +32,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <div className="max-w-md w-full bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-[var(--warning)]">
               <AlertTriangle size={20} />
-              <h2 className="font-signature text-[24px] leading-none text-[var(--text-primary)] tracking-wide font-normal">Произошла ошибка</h2>
+              <h2 className="font-signature text-[24px] leading-[1.3] pb-0.5 text-[var(--text-primary)] tracking-wide font-normal">Произошла ошибка</h2>
             </div>
             <p className="text-xs text-[var(--text-muted)] leading-relaxed break-words">
               {this.state.errorMessage}

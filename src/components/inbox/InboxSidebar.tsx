@@ -64,7 +64,7 @@ export const InboxSidebar: React.FC<Props> = ({
           <div className="h-[56px] flex items-center justify-between px-4 sm:px-5">
             <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
               <Inbox size={17} className="text-[var(--accent)]" />
-              <span className="font-signature text-[26px] leading-none tracking-wide font-normal pt-0.5">
+              <span className="font-signature text-[26px] leading-[1.35] tracking-wide font-normal py-0.5">
                 Инбокс
               </span>
               <span className="text-xs text-[var(--text-secondary)] tabular-nums">{tasks.length}</span>
