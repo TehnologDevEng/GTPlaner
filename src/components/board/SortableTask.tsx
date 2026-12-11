@@ -15,6 +15,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { addDays, format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { AutoGrowTextarea } from '../common/AutoGrowTextarea';
 
 interface Props {
   task: Task;
@@ -76,7 +77,7 @@ export const SortableTask: React.FC<Props> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(task.content);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
@@ -160,16 +161,16 @@ export const SortableTask: React.FC<Props> = ({
 
         <div className="flex-1 min-w-0">
           {isEditing ? (
-            <input
+            <AutoGrowTextarea
               ref={inputRef}
-              type="text"
+              rows={1}
               value={editValue}
               maxLength={500}
               onPointerDown={(e) => e.stopPropagation()}
               onChange={(e) => setEditValue(e.target.value)}
               onBlur={commitEdit}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   commitEdit();
                 } else if (e.key === 'Escape') {
@@ -189,7 +190,7 @@ export const SortableTask: React.FC<Props> = ({
                 e.stopPropagation();
                 onSelect(task);
               }}
-              className={`text-[13px] leading-snug font-medium tracking-tight mt-[1px] break-words ${
+              className={`text-[13px] leading-snug font-medium tracking-tight mt-[1px] whitespace-pre-wrap break-words ${
                 task.checked ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'
               } ${onSelect ? 'cursor-pointer hover:text-[var(--accent)]' : ''}`}
             >
@@ -241,9 +242,9 @@ export const SortableTask: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Hover quick actions */}
+        {/* Hover quick actions — floated on hover so full card width stays available for task text */}
         {!isOverlay && !isEditing && (onUpdate || onDelete) && (
-          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0 -mr-1">
+          <div className="absolute right-2 top-2 flex items-center gap-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity bg-[var(--bg-card)]/95 backdrop-blur-xs border border-[var(--border-subtle)] rounded-lg p-0.5 shadow-sm">
             {onUpdate && (
               <button
                 type="button"

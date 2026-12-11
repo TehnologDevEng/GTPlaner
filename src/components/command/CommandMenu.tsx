@@ -144,12 +144,12 @@ export const CommandMenu: React.FC<Props> = ({
               {filteredTasks.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors group"
+                  className="flex items-start justify-between gap-3 px-3 py-2 text-xs hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors group"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
                     <button
                       onClick={() => onToggleTask(t.id)}
-                      className="shrink-0 cursor-pointer"
+                      className="shrink-0 mt-0.5 cursor-pointer"
                       aria-label="Переключить статус"
                     >
                       {t.checked ? (
@@ -163,14 +163,14 @@ export const CommandMenu: React.FC<Props> = ({
                         onSelectTask(t);
                         onClose();
                       }}
-                      className={`truncate text-left text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer flex-1 ${
+                      className={`text-left leading-snug whitespace-pre-wrap break-words text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer flex-1 min-w-0 ${
                         t.checked ? 'line-through text-[var(--text-muted)]' : ''
                       }`}
                     >
                       {t.content}
                     </button>
                   </div>
-                  <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                  <span className="text-[11px] text-[var(--text-muted)] shrink-0 mt-0.5">
                     {getColumnTitle(t.columnId, customColumnTitles)}
                   </span>
                 </div>

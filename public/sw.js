@@ -1,4 +1,4 @@
-const CACHE_NAME = 'myplaner-cache-v8';
+const CACHE_NAME = 'myplaner-cache-v9';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

@@ -317,7 +317,7 @@ export function Archive({
                             <CheckCircle2 size={15} />
                           </div>
                           <div className="space-y-1 min-w-0 flex-1">
-                            <p className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors line-through decoration-[var(--border-strong)] break-words">
+                            <p className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors line-through decoration-[var(--border-strong)] whitespace-pre-wrap break-words">
                               {task.content}
                             </p>
                             <div className="flex items-center flex-wrap gap-2 text-[11px] text-[var(--text-muted)] tabular-nums">

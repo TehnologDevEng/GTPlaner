@@ -17,6 +17,7 @@ import { addDays, format, subDays } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { CustomColumnTitles, Subtask, Task, TaskPriority } from '@/types';
 import { BOARD_COLUMNS, COLUMN_META, getColumnTitle } from '@/constants/columns';
+import { AutoGrowTextarea } from '../common/AutoGrowTextarea';
 
 interface Props {
   task: Task | null;
@@ -204,7 +205,7 @@ export const TaskDetailDrawer: React.FC<Props> = ({
                 <Circle size={18} strokeWidth={2.2} />
               )}
             </button>
-            <textarea
+            <AutoGrowTextarea
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onBlur={commitTitle}
@@ -215,9 +216,10 @@ export const TaskDetailDrawer: React.FC<Props> = ({
                   (e.target as HTMLTextAreaElement).blur();
                 }
               }}
-              rows={2}
+              rows={1}
+              maxHeight={320}
               maxLength={500}
-              className={`flex-1 bg-transparent text-base font-medium leading-snug tracking-tight resize-none outline-none border border-transparent focus:border-[var(--border-strong)] focus:bg-[var(--bg-card)] rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors ${
+              className={`flex-1 bg-transparent text-base font-medium leading-snug tracking-tight outline-none border border-transparent focus:border-[var(--border-strong)] focus:bg-[var(--bg-card)] rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors ${
                 task.checked ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'
               }`}
               placeholder="Название задачи..."
@@ -431,19 +433,19 @@ export const TaskDetailDrawer: React.FC<Props> = ({
                 {subtasks.map((sub) => (
                   <div
                     key={sub.id}
-                    className="group flex items-center justify-between gap-2 px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-lg"
+                    className="group flex items-start justify-between gap-2 px-3 py-2 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-lg"
                   >
                     <button
                       onClick={() => handleToggleSubtask(sub.id)}
-                      className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                      className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                     >
                       {sub.checked ? (
-                        <CheckCircle2 size={14} className="text-[var(--accent)] shrink-0" />
+                        <CheckCircle2 size={14} className="text-[var(--accent)] shrink-0 mt-0.5" />
                       ) : (
-                        <Circle size={14} className="text-[var(--text-muted)] hover:text-[var(--accent)] shrink-0" />
+                        <Circle size={14} className="text-[var(--text-muted)] hover:text-[var(--accent)] shrink-0 mt-0.5" />
                       )}
                       <span
-                        className={`text-xs truncate ${
+                        className={`text-[13px] leading-snug whitespace-pre-wrap break-words min-w-0 flex-1 ${
                           sub.checked ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'
                         }`}
                       >
@@ -452,7 +454,7 @@ export const TaskDetailDrawer: React.FC<Props> = ({
                     </button>
                     <button
                       onClick={() => handleDeleteSubtask(sub.id)}
-                      className="p-1 text-[var(--text-muted)] hover:text-[var(--danger)] opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                      className="p-1 -mt-0.5 text-[var(--text-muted)] hover:text-[var(--danger)] opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer shrink-0"
                       aria-label="Удалить подзадачу"
                     >
                       <X size={13} />
@@ -462,19 +464,26 @@ export const TaskDetailDrawer: React.FC<Props> = ({
               </div>
             )}
 
-            <form onSubmit={handleAddSubtask} className="flex items-center gap-2">
-              <input
-                type="text"
+            <form onSubmit={handleAddSubtask} className="flex items-end gap-2">
+              <AutoGrowTextarea
+                rows={1}
+                maxHeight={180}
                 value={newSubtask}
                 onChange={(e) => setNewSubtask(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAddSubtask(e);
+                  }
+                }}
                 maxLength={300}
                 placeholder="Добавить подзадачу..."
-                className="flex-1 bg-[var(--bg-card)] border border-[var(--border-subtle)] focus:border-[var(--accent)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
+                className="flex-1 bg-[var(--bg-card)] border border-[var(--border-subtle)] focus:border-[var(--accent)] rounded-lg px-3 py-2 text-[13px] leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
               />
               <button
                 type="submit"
                 disabled={!newSubtask.trim() || subtasks.length >= 30}
-                className="p-2 bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] disabled:opacity-40 text-[var(--accent)] border border-[var(--border-subtle)] rounded-lg transition-colors cursor-pointer"
+                className="p-2.5 bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] disabled:opacity-40 text-[var(--accent)] border border-[var(--border-subtle)] rounded-lg transition-colors cursor-pointer shrink-0"
                 aria-label="Добавить подзадачу"
               >
                 <Plus size={14} />

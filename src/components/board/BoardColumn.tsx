@@ -5,6 +5,7 @@ import { SortableTask } from './SortableTask';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { COLUMN_META } from '@/constants/columns';
+import { AutoGrowTextarea } from '../common/AutoGrowTextarea';
 
 interface Props {
   column: Column;
@@ -147,25 +148,50 @@ export const BoardColumn: React.FC<Props> = ({
         )}
 
         {isAdding ? (
-          <form onSubmit={handleAdd} className="mt-2">
-            <input
-              type="text"
+          <form onSubmit={handleAdd} className="mt-2 bg-[var(--bg-card)] border border-[var(--accent)] rounded-xl p-2.5 shadow-sm space-y-2">
+            <AutoGrowTextarea
               autoFocus
+              rows={2}
               maxLength={500}
               value={newTaskText}
               onChange={(e) => setNewTaskText(e.target.value)}
               onBlur={handleAdd}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleAdd(e);
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
                   setNewTaskText('');
                   setIsAdding(false);
                 }
               }}
-              className="w-full bg-[var(--bg-card)] border border-[var(--accent)] rounded-xl p-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none shadow-sm"
+              className="w-full bg-transparent text-[13px] leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
               placeholder={
                 column.id === 'habits' ? 'Новая привычка...' : 'Введите задачу...'
               }
             />
+            <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setNewTaskText('');
+                  setIsAdding(false);
+                }}
+                className="px-2.5 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-md transition-colors cursor-pointer"
+              >
+                Отмена
+              </button>
+              <button
+                type="submit"
+                onMouseDown={(e) => e.preventDefault()}
+                disabled={!newTaskText.trim()}
+                className="px-2.5 py-1 text-[11px] font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-white rounded-md transition-colors cursor-pointer"
+              >
+                Добавить
+              </button>
+            </div>
           </form>
         ) : (
           <button

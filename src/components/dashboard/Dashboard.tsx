@@ -354,7 +354,7 @@ export function Dashboard({ tasks, onToggleTask, onSelectTask, theme, onChangeTh
                         </button>
                         <button
                           onClick={() => onSelectTask(task)}
-                          className={`text-left text-[14px] font-medium tracking-tight leading-snug break-words cursor-pointer ${
+                          className={`text-left text-[14px] font-medium tracking-tight leading-snug whitespace-pre-wrap break-words cursor-pointer ${
                             task.checked
                               ? 'text-[var(--text-muted)] line-through'
                               : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
